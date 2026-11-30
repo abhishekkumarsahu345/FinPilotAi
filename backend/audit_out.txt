@@ -1,0 +1,74 @@
+=== EMAIL DUPLICATES WITHIN SAME ORG ===
+  Org 4fcd9fda-5952-45f8-8c99-68f3405010dd | email='abhishekkumarsahu345@gmail.com' | count=2
+    id=b6bf810e-ffa8-47f7-8bf5-15acd7889afb name='Abhishek Kumar Sahu'
+    id=31a08c91-e381-4f5b-84ea-bf5d7eb25abe name='Abhishek Kumar Sahu'
+  Org 138f47b1-1339-4c7b-8a37-632905462c55 | email='aarsahu345@gmail.com' | count=3
+    id=93cabf24-85f4-419f-85da-95f895440cc5 name='Abhishek Kumar Sahu'
+    id=63b63c63-460f-4622-9f1e-608520c6e306 name='Abhishek Kumar Sahu'
+    id=1d4a3a59-c7c4-444e-967b-0beeaec09672 name='Abhishek Kumar Sahu'
+  Org 05b5e61d-28a3-4a3e-915d-1f392b2c1636 | email='abhishekdas556@gmail.com' | count=3
+    id=6d635e5f-871e-40b8-8329-d498a379e6b7 name='Ankit mohapatra'
+    id=59a7bc5d-4272-443f-85cc-fc19026a3649 name='Ankita Mohapatra'
+    id=59026d2a-9e9d-4e00-b5aa-8d006a77bd25 name='sital nayak'
+  Org 138f47b1-1339-4c7b-8a37-632905462c55 | email='abhishekkumaseryasdfg@gmail.com' | count=2
+    id=8a3a7aa3-9116-46d5-8fd6-68f73cc0c2f4 name='abhishek kumar sahu'
+    id=ef254779-329c-4368-a1cb-a2fd168b3cc1 name='abhsahu'
+  Org 05b5e61d-28a3-4a3e-915d-1f392b2c1636 | email='abhishekdas5@gmail.com' | count=3
+    id=9e4a462d-d9f4-47b3-af09-d3a97c1f4394 name='Ankita Mohapatra'
+    id=9fa00c7c-a821-4929-8771-197e7cbd1de9 name='Ankita Mohapatra'
+    id=6bfa2dbe-2b2e-4c66-aa98-97351a39fea9 name='Ankita Mohapatra'
+  Org 4fcd9fda-5952-45f8-8c99-68f3405010dd | email='arjitsahani23@gmail.com' | count=2
+    id=d3ae887a-425e-4e11-903f-b5c2740252d0 name='aaaa'
+    id=54fdb2c0-db92-41f1-8696-d2b6e33927e5 name='person 4'
+  Org 05b5e61d-28a3-4a3e-915d-1f392b2c1636 | email='abhishekkumarsahu345@gmail.com' | count=3
+    id=51eb654e-881b-4bc8-9763-9b01edbaa043 name='Abhishek Kumar Sahu'
+    id=fc5d7921-d88a-4b5e-8131-ccd6aad70545 name='Abhishek Kumar Sahu'
+    id=44bd7827-2c2e-406a-874f-8bdb75bef512 name='Ankita Mohapatra'
+  Org d794058a-e4b1-42d3-b4c3-9b3444c20e83 | email='abhishekkumarsahu345@gmail.com' | count=2
+    id=c5aa1627-d682-41d9-a289-14be46af5a20 name='Abhishek Kumar Sahu'
+    id=1c9b6928-25ec-41c1-8c93-cb0782eacd6a name='ankita'
+  Org 138f47b1-1339-4c7b-8a37-632905462c55 | email='abhis45@gmail.com' | count=2
+    id=4f201cbc-6a44-4f71-aa60-cd8f57ff954a name='Abhishek Kumar Sahu'
+    id=badfc298-0c31-4274-add7-13287f9b7664 name='Abhishek Kumar Sahu'
+
+=== PHONE DUPLICATES WITHIN SAME ORG ===
+  Org 138f47b1-1339-4c7b-8a37-632905462c55 | phone='+918338895747' | count=3
+    id=48960b0d-d1a5-4c91-8a5d-5dfc3ba78411 name='Abhishek Kumar Sahu'
+    id=1034cf03-3e35-460d-8034-55590d7ff1c2 name='person 2'
+    id=14c53fe2-a9e4-4e8b-87d8-9865fc97a077 name='person1'
+  Org 05b5e61d-28a3-4a3e-915d-1f392b2c1636 | phone='+918338895747' | count=4
+    id=51eb654e-881b-4bc8-9763-9b01edbaa043 name='Abhishek Kumar Sahu'
+    id=fc5d7921-d88a-4b5e-8131-ccd6aad70545 name='Abhishek Kumar Sahu'
+    id=44bd7827-2c2e-406a-874f-8bdb75bef512 name='Ankita Mohapatra'
+    id=9e4a462d-d9f4-47b3-af09-d3a97c1f4394 name='Ankita Mohapatra'
+  Org 138f47b1-1339-4c7b-8a37-632905462c55 | phone='8338895747' | count=4
+    id=4f201cbc-6a44-4f71-aa60-cd8f57ff954a name='Abhishek Kumar Sahu'
+    id=badfc298-0c31-4274-add7-13287f9b7664 name='Abhishek Kumar Sahu'
+    id=93cabf24-85f4-419f-85da-95f895440cc5 name='Abhishek Kumar Sahu'
+    id=cd3b79ee-164f-4f99-8842-cc0ab10a4a21 name='Abhishek Kumar Sahu'
+  Org 05b5e61d-28a3-4a3e-915d-1f392b2c1636 | phone='8965741234' | count=2
+    id=476347ee-d4a8-404c-9f1c-bfaf6962b477 name='sital nayak'
+    id=59026d2a-9e9d-4e00-b5aa-8d006a77bd25 name='sital nayak'
+  Org d794058a-e4b1-42d3-b4c3-9b3444c20e83 | phone='+918338895747' | count=2
+    id=c5aa1627-d682-41d9-a289-14be46af5a20 name='Abhishek Kumar Sahu'
+    id=766ba0cf-ffd2-4ea1-88a5-f2e4d70db16f name='person 4'
+  Org 05b5e61d-28a3-4a3e-915d-1f392b2c1636 | phone='8965741235' | count=2
+    id=6d635e5f-871e-40b8-8329-d498a379e6b7 name='Ankit mohapatra'
+    id=59a7bc5d-4272-443f-85cc-fc19026a3649 name='Ankita Mohapatra'
+  Org 05b5e61d-28a3-4a3e-915d-1f392b2c1636 | phone='+918335895747' | count=2
+    id=9fa00c7c-a821-4929-8771-197e7cbd1de9 name='Ankita Mohapatra'
+    id=6bfa2dbe-2b2e-4c66-aa98-97351a39fea9 name='Ankita Mohapatra'
+  Org 138f47b1-1339-4c7b-8a37-632905462c55 | phone='5456789123' | count=2
+    id=8a3a7aa3-9116-46d5-8fd6-68f73cc0c2f4 name='abhishek kumar sahu'
+    id=ef254779-329c-4368-a1cb-a2fd168b3cc1 name='abhsahu'
+  Org 138f47b1-1339-4c7b-8a37-632905462c55 | phone='8338897' | count=2
+    id=63b63c63-460f-4622-9f1e-608520c6e306 name='Abhishek Kumar Sahu'
+    id=1d4a3a59-c7c4-444e-967b-0beeaec09672 name='Abhishek Kumar Sahu'
+  Org 4fcd9fda-5952-45f8-8c99-68f3405010dd | phone='+918338895747' | count=7
+    id=b6bf810e-ffa8-47f7-8bf5-15acd7889afb name='Abhishek Kumar Sahu'
+    id=31a08c91-e381-4f5b-84ea-bf5d7eb25abe name='Abhishek Kumar Sahu'
+    id=78d5c100-7926-4118-8e87-e88dfb47c5a8 name='Rabi Kisan'
+    id=f89f8415-6bc6-40ba-8656-b2681f7fb68a name='Sahu6'
+    id=d3ae887a-425e-4e11-903f-b5c2740252d0 name='aaaa'
+    id=86efd443-e63f-42f5-a2cf-25aa50976d87 name='person 5'
+    id=220ed6c5-a477-4041-a557-7fa7fc167bab name='person 8'

@@ -1,0 +1,40 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.17, pytest-8.4.2, pluggy-1.7.0 -- C:\Users\abhis\OneDrive\Documents\ChatGPT\FinPilot AI\backend\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+django: version: 5.2.18, settings: config.settings (from ini)
+rootdir: C:\Users\abhis\OneDrive\Documents\ChatGPT\FinPilot AI\backend
+configfile: pytest.ini
+plugins: anyio-4.15.1, hypothesis-6.170.12, django-4.14.0
+collecting ... collected 28 items
+
+core/tests_customer_duplicate.py::CustomerDuplicateValidationTests::test_blank_email_allowed PASSED [  3%]
+core/tests_customer_duplicate.py::CustomerDuplicateValidationTests::test_blank_phone_allowed PASSED [  7%]
+core/tests_customer_duplicate.py::CustomerDuplicateValidationTests::test_create_never_modifies_another_customer PASSED [ 10%]
+core/tests_customer_duplicate.py::CustomerDuplicateValidationTests::test_double_submit_creates_one_record PASSED [ 14%]
+core/tests_customer_duplicate.py::CustomerDuplicateValidationTests::test_duplicate_email_blocked PASSED [ 17%]
+core/tests_customer_duplicate.py::CustomerDuplicateValidationTests::test_duplicate_phone_blocked PASSED [ 21%]
+core/tests_customer_duplicate.py::CustomerDuplicateValidationTests::test_edit_to_another_customers_email_blocked PASSED [ 25%]
+core/tests_customer_duplicate.py::CustomerDuplicateValidationTests::test_edit_to_another_customers_phone_blocked PASSED [ 28%]
+core/tests_customer_duplicate.py::CustomerDuplicateValidationTests::test_edit_unchanged_email_phone_saves PASSED [ 32%]
+core/tests_customer_duplicate.py::CustomerDuplicateValidationTests::test_email_case_insensitive_blocked PASSED [ 35%]
+core/tests_customer_duplicate.py::CustomerDuplicateValidationTests::test_email_whitespace_blocked PASSED [ 39%]
+core/tests_customer_duplicate.py::CustomerDuplicateValidationTests::test_new_unique_email_phone_saves PASSED [ 42%]
+core/tests_customer_duplicate.py::CustomerDuplicateValidationTests::test_phone_format_variation_blocked PASSED [ 46%]
+core/tests_customer_duplicate.py::CustomerDuplicateValidationTests::test_phone_same_normalized_form_blocked PASSED [ 50%]
+core/tests_customer_duplicate.py::CustomerDuplicateValidationTests::test_same_email_different_org_allowed PASSED [ 53%]
+core/tests_customer_duplicate.py::CustomerDuplicateValidationTests::test_same_name_allowed PASSED [ 57%]
+core/tests_customer_duplicate.py::CustomerDuplicateValidationTests::test_same_phone_different_org_allowed PASSED [ 60%]
+core/tests_customer_edit.py::CustomerEditTestCase::test_cannot_edit_customer_from_different_org PASSED [ 64%]
+core/tests_customer_edit.py::CustomerEditTestCase::test_collector_cannot_edit_customer PASSED [ 67%]
+core/tests_customer_edit.py::CustomerEditTestCase::test_deactivate_customer PASSED [ 71%]
+core/tests_customer_edit.py::CustomerEditTestCase::test_duplicate_customer_warning PASSED [ 75%]
+core/tests_customer_edit.py::CustomerEditTestCase::test_duplicate_warning_excludes_current_customer PASSED [ 78%]
+core/tests_customer_edit.py::CustomerEditTestCase::test_edit_creates_audit_log PASSED [ 82%]
+core/tests_customer_edit.py::CustomerEditTestCase::test_edit_preserves_related_data PASSED [ 85%]
+core/tests_customer_edit.py::CustomerEditTestCase::test_gstin_validation PASSED [ 89%]
+core/tests_customer_edit.py::CustomerEditTestCase::test_manager_can_edit_customer PASSED [ 92%]
+core/tests_customer_edit.py::CustomerEditTestCase::test_owner_can_edit_customer PASSED [ 96%]
+core/tests_customer_edit.py::CustomerEditTestCase::test_viewer_cannot_edit_customer PASSED [100%]
+
+============================= 28 passed in 15.09s =============================
