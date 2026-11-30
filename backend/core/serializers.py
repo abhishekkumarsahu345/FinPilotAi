@@ -10,6 +10,33 @@ from .models import (
 GSTIN_RE = re.compile(r"^\d{2}[A-Z]{5}\d{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$")
 
 
+def _normalize_phone(raw: str) -> str:
+    """
+    Normalize an Indian phone number to a canonical form for duplicate comparison.
+
+    Rules:
+    - Strip spaces, dashes, dots, parentheses.
+    - 10 digits  → store as bare 10-digit string (e.g. "8338895747")
+    - 12 digits starting with '91' → store as "+91XXXXXXXXXX"
+    - '+' + 11 digits starting with '91' → store as "+91XXXXXXXXXX"
+    - Anything else → return stripped digits (best-effort; still de-dupes identical entries)
+    """
+    if not raw:
+        return ""
+    # Strip everything that isn't a digit or a leading '+'
+    stripped = raw.strip()
+    has_plus = stripped.startswith("+")
+    digits = re.sub(r"\D", "", stripped)
+
+    if len(digits) == 10:
+        return digits                       # bare 10-digit mobile
+    if len(digits) == 12 and digits.startswith("91"):
+        return "+" + digits                 # +91XXXXXXXXXX
+    if has_plus and len(digits) == 11 and digits.startswith("91"):
+        return "+" + digits                 # +91XXXXXXXXXX ('+' was present)
+    return digits if digits else stripped   # fallback: stripped digits
+
+
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
@@ -106,8 +133,8 @@ class CustomerSerializer(serializers.ModelSerializer):
 
     def validate_email(self, value):
         if value:
-            # Basic format already enforced by EmailField; just normalise
-            return value.lower()
+            # Strip whitespace and normalise to lowercase
+            return value.strip().lower()
         return value
 
     def validate_gstin(self, value):
@@ -120,36 +147,37 @@ class CustomerSerializer(serializers.ModelSerializer):
 
     def validate(self, data):
         org = self.context["request"].membership.organization
-        name = data.get("name", getattr(self.instance, "name", ""))
-        email = data.get("email", getattr(self.instance, "email", ""))
-        phone = data.get("phone", getattr(self.instance, "phone", ""))
-        gstin = data.get("gstin", getattr(self.instance, "gstin", ""))
+        instance_pk = self.instance.pk if self.instance else None
 
-        qs = Customer.objects.filter(organization=org).exclude(
-            pk=self.instance.pk if self.instance else None
-        )
-        warnings = []
-        if gstin and qs.filter(gstin__iexact=gstin).exists():
-            warnings.append("A customer with this GSTIN already exists.")
-        if email and qs.filter(email__iexact=email).exists():
-            warnings.append("A customer with this email already exists.")
-        if phone and qs.filter(phone=phone).exists():
-            warnings.append("A customer with this phone number already exists.")
-        if qs.filter(name__iexact=name).exists():
-            warnings.append("A customer with this name already exists.")
-        if warnings:
-            data["_warnings"] = warnings
+        email = data.get("email", getattr(self.instance, "email", "") if self.instance else "")
+        phone = data.get("phone", getattr(self.instance, "phone", "") if self.instance else "")
+
+        qs = Customer.objects.filter(organization=org).exclude(pk=instance_pk)
+        errors = {}
+
+        if email:
+            if qs.filter(email__iexact=email.strip()).exists():
+                errors["email"] = "A customer with this email already exists in your organization."
+
+        if phone:
+            normalized = _normalize_phone(phone)
+            if normalized and qs.filter(phone=normalized).exists():
+                errors["phone"] = "A customer with this phone number already exists in your organization."
+            # Store normalized phone back so the model receives the canonical form
+            data["phone"] = normalized if normalized else phone.strip()
+
+        if errors:
+            raise serializers.ValidationError(errors)
+
         return data
 
     def create(self, validated_data):
-        validated_data.pop("_warnings", None)
         return Customer.objects.create(
             organization=self.context["request"].membership.organization,
             **validated_data,
         )
 
     def update(self, instance, validated_data):
-        validated_data.pop("_warnings", None)
         for key, value in validated_data.items():
             setattr(instance, key, value)
         instance.save()

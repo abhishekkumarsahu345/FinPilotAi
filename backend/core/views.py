@@ -76,7 +76,6 @@ class CustomerViewSet(OrgScopedMixin, viewsets.ModelViewSet):
         return Customer.objects.filter(organization=self.get_org())
 
     def perform_create(self, serializer):
-        warnings = serializer.validated_data.pop("_warnings", [])
         customer = serializer.save()
         AuditLog.objects.create(
             organization=customer.organization,
@@ -86,23 +85,15 @@ class CustomerViewSet(OrgScopedMixin, viewsets.ModelViewSet):
             entity_id=str(customer.id),
             summary=f"Created customer {customer.name}",
         )
-        # Store warnings on the serializer for to_response use
-        self._create_warnings = warnings
 
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        warnings = serializer.validated_data.pop("_warnings", [])
         self.perform_create(serializer)
-        data = serializer.data
-        if warnings:
-            data["warnings"] = warnings
-        return Response(data, status=status.HTTP_201_CREATED)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
 
     def perform_update(self, serializer):
-        warnings = serializer.validated_data.pop("_warnings", [])
-        # Capture old values for audit log
-        instance = self.get_object()
+        instance = serializer.instance  # already fetched by update()
         old_values = {
             'name': instance.name,
             'email': instance.email,
@@ -113,14 +104,14 @@ class CustomerViewSet(OrgScopedMixin, viewsets.ModelViewSet):
         # Build change summary
         changes = []
         if old_values['name'] != customer.name:
-            changes.append(f"name: '{old_values['name']}' → '{customer.name}'")
+            changes.append(f"name: '{old_values['name']}' -> '{customer.name}'")
         if old_values['email'] != customer.email:
-            changes.append(f"email: '{old_values['email']}' → '{customer.email}'")
+            changes.append(f"email: '{old_values['email']}' -> '{customer.email}'")
         if old_values['phone'] != customer.phone:
-            changes.append(f"phone: '{old_values['phone']}' → '{customer.phone}'")
+            changes.append(f"phone: '{old_values['phone']}' -> '{customer.phone}'")
         if old_values['active'] != customer.active:
-            status = 'activated' if customer.active else 'deactivated'
-            changes.append(f"status: {status}")
+            status_str = 'activated' if customer.active else 'deactivated'
+            changes.append(f"status: {status_str}")
         summary = f"Updated customer {customer.name}" + (f" ({', '.join(changes)})" if changes else "")
         AuditLog.objects.create(
             organization=customer.organization,
@@ -128,10 +119,8 @@ class CustomerViewSet(OrgScopedMixin, viewsets.ModelViewSet):
             action="customer.updated",
             entity_type="customer",
             entity_id=str(customer.id),
-            summary=summary[:500],  # Respect max_length
+            summary=summary[:500],
         )
-        # Store warnings for response
-        self._update_warnings = warnings
 
     def update(self, request, *args, **kwargs):
         partial = kwargs.pop('partial', False)
@@ -139,10 +128,7 @@ class CustomerViewSet(OrgScopedMixin, viewsets.ModelViewSet):
         serializer = self.get_serializer(instance, data=request.data, partial=partial)
         serializer.is_valid(raise_exception=True)
         self.perform_update(serializer)
-        data = serializer.data
-        if hasattr(self, '_update_warnings') and self._update_warnings:
-            data['warnings'] = self._update_warnings
-        return Response(data)
+        return Response(serializer.data)
 
     @action(detail=True, methods=["post"])
     def opt_out(self, request, pk=None):

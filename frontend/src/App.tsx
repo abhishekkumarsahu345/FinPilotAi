@@ -1,4 +1,4 @@
-// FinPilot AI - Invoice Module Improved
+﻿// FinPilot AI - Invoice Module Improved
 import React, { useEffect, useState, useCallback, useRef } from 'react'
 import { MarkdownAnswer } from './components/MarkdownAnswer'
 import { useTheme } from './lib/theme'
@@ -1224,7 +1224,6 @@ function CustomerModal({ orgId, onClose, onCreated, editing }: { orgId: string; 
   const isEdit = !!editing
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
-  const [warnings, setWarnings] = useState<string[]>([])
   const [name, setName] = useState(editing?.name || '')
   const [contactName, setContactName] = useState(editing?.contact_name || '')
   const [email, setEmail] = useState(editing?.email || '')
@@ -1237,7 +1236,7 @@ function CustomerModal({ orgId, onClose, onCreated, editing }: { orgId: string; 
   const [active, setActive] = useState(editing?.active ?? true)
 
   const handle = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault(); setBusy(true); setErr(''); setWarnings([])
+    e.preventDefault(); setBusy(true); setErr('')
     try {
       const data: Partial<Customer> = {
         name: name.trim(),
@@ -1251,16 +1250,10 @@ function CustomerModal({ orgId, onClose, onCreated, editing }: { orgId: string; 
         notes: notes.trim(),
         active,
       }
-      let response: Customer & { warnings?: string[] }
       if (isEdit && editing) {
-        response = await api.updateCustomer(orgId, editing.id, data) as Customer & { warnings?: string[] }
+        await api.updateCustomer(orgId, editing.id, data)
       } else {
-        response = await api.createCustomer(orgId, data) as Customer & { warnings?: string[] }
-      }
-      if (response.warnings && response.warnings.length > 0) {
-        setWarnings(response.warnings)
-        setBusy(false)
-        return
+        await api.createCustomer(orgId, data)
       }
       onCreated(); onClose()
     } catch (e: unknown) { setErr((e as Error).message) } finally { setBusy(false) }
@@ -1297,17 +1290,6 @@ function CustomerModal({ orgId, onClose, onCreated, editing }: { orgId: string; 
               <input type="checkbox" checked={active} onChange={e => setActive(e.target.checked)} />
               <span>Active (uncheck to deactivate)</span>
             </label>
-          )}
-          {warnings.length > 0 && (
-            <div style={{ background: '#fff4e6', border: '1px solid #ff9800', padding: '12px', borderRadius: '6px', marginTop: '12px' }}>
-              <strong style={{ color: '#e65100' }}>?? Warning</strong>
-              <ul style={{ margin: '8px 0 0 0', paddingLeft: '20px', color: '#e65100' }}>
-                {warnings.map((w, i) => <li key={i}>{w}</li>)}
-              </ul>
-              <button type="button" className="secondary" style={{ marginTop: '8px', width: '100%' }} onClick={() => setWarnings([])}>
-                Dismiss and continue
-              </button>
-            </div>
           )}
           {err && <div className="form-error">{err}</div>}
           <div className="modal-foot">

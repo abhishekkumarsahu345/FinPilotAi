@@ -142,28 +142,27 @@ class CustomerEditTestCase(TestCase):
         self.assertEqual(self.customer.email, "test@customer.com")
 
     def test_duplicate_customer_warning(self):
-        """Editing to duplicate details shows warning"""
+        """Attempting to set an email already used by another customer returns 400."""
         # Create another customer
         other_customer = Customer.objects.create(
             organization=self.org,
             name="Other Customer",
             email="other@customer.com",
         )
-        
+
         self.client.force_authenticate(user=self.owner)
         self.client.credentials(HTTP_X_ORGANIZATION_ID=str(self.org.id))
-        
+
         # Try to change first customer's email to match the second
         response = self.client.patch(
             f"/api/v1/customers/{self.customer.id}/",
             {"email": "other@customer.com"},
             format="json",
         )
-        
-        self.assertEqual(response.status_code, 200)
-        # Should include a warning
-        self.assertIn("warnings", response.data)
-        self.assertTrue(any("email" in str(w).lower() for w in response.data["warnings"]))
+
+        # New behaviour: hard 400 error (not 200 with warnings)
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("email", response.data)
 
     def test_duplicate_warning_excludes_current_customer(self):
         """Duplicate check excludes the customer being edited"""
