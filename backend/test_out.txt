@@ -1,2 +1,0 @@
-Found 28 test(s).
-Type 'yes' if you would like to try deleting the test database 'test_finpilot', or 'no' to cancel: 
