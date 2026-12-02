@@ -429,12 +429,12 @@ class EnhancedReminderJobViewSet(viewsets.ReadOnlyModelViewSet):
                 summary=f"Approved reminder for invoice {inv.invoice_number}",
             )
 
-        # Dispatch asynchronously
+        # Dispatch asynchronously (fall back to synchronous execution if broker is unavailable)
+        from reminders.dispatch_tasks import dispatch_reminder_email
         try:
-            from reminders.dispatch_tasks import dispatch_reminder_email
             dispatch_reminder_email.delay(str(job.id))
         except Exception:
-            pass  # Will be picked up when worker is running
+            dispatch_reminder_email(str(job.id))
 
         return Response({
             "detail": "Reminder approved and queued for dispatch.",

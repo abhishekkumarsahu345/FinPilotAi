@@ -4,10 +4,10 @@ import { MarkdownAnswer } from './components/MarkdownAnswer'
 import { useTheme } from './lib/theme'
 import {
   Activity, ArrowUpRight, Bell, ChevronDown, ChevronUp, CircleHelp, Clock3,
-  FileSpreadsheet, FileText, LayoutDashboard, Loader2, LogOut, Plus, Search,
+  FileSpreadsheet, FileText, LayoutDashboard, Loader2, LogOut, Menu, Plus, Search,
   Send, Settings2, ShieldCheck, Users, Wallet, X, Bot, /*GitMerge,*/
   TrendingUp, Download, CheckCircle, AlertCircle, RefreshCw,
-  Package, Pencil, Power, Percent, Tag, Sun, Moon,
+  Package, Pencil, Power, Percent, Tag, Sun, Moon, Building2, Shield, UserCircle,
 } from 'lucide-react'
 
 // -- Theme toggle button ----------------------------------------------------
@@ -205,9 +205,9 @@ function AuthScreen({ onAuth }: { onAuth: (user: User) => void }) {
   }
 
   const headings = {
-    login:    { eyebrow: 'RECEIVABLES, UNDER CONTROL', h1: 'Welcome Back', sub: 'Sign in to access your FinPilot AI workspace.' },
-    register: { eyebrow: 'YOUR BUSINESS WORKSPACE',   h1: 'Create Account', sub: 'Register your business profile to get started.' },
-    forgot:   { eyebrow: 'ACCOUNT RECOVERY',          h1: 'Reset Password', sub: 'Enter your registered email address.' },
+    login: { eyebrow: 'RECEIVABLES, UNDER CONTROL', h1: 'Welcome Back', sub: 'Sign in to access your FinPilot AI workspace.' },
+    register: { eyebrow: 'YOUR BUSINESS WORKSPACE', h1: 'Create Account', sub: 'Register your business profile to get started.' },
+    forgot: { eyebrow: 'ACCOUNT RECOVERY', h1: 'Reset Password', sub: 'Enter your registered email address.' },
   }
   const { eyebrow, h1, sub } = headings[mode]
 
@@ -386,25 +386,25 @@ function AuthScreen({ onAuth }: { onAuth: (user: User) => void }) {
             {mode !== 'forgot' && (
               <>
                 <div className="auth-divider">or</div>
-                
+
                 {googleError && (
                   <div className="auth-google-error">
                     <strong>Google Sign-In Error</strong>
                     <span>{googleError}</span>
                   </div>
                 )}
-                
-                <button 
-                  type="button" 
-                  className="auth-google-btn" 
+
+                <button
+                  type="button"
+                  className="auth-google-btn"
                   onClick={handleGoogleSignIn}
                   disabled={googleBusy}
                 >
                   <svg className="google-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
-                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
+                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
                   </svg>
                   {googleBusy ? 'Redirecting to Google...' : 'Continue with Google'}
                 </button>
@@ -782,7 +782,7 @@ function InvoiceViewModal({ invoice, customers, onClose, onEdit }: {
 }) {
   const cust = customers.find(c => c.id === invoice.customer)
   const isIntra = invoice.gst_summary.place_of_supply === 'intra_state'
-  
+
   return (
     <div className="backdrop" onMouseDown={e => e.target === e.currentTarget && onClose()}>
       <section className="modal invoice-view-modal-modern">
@@ -794,10 +794,10 @@ function InvoiceViewModal({ invoice, customers, onClose, onEdit }: {
           </div>
           <div className="invoice-modern-header-right">
             <span className={`status ${invoice.display_status}`}>
-              {invoice.display_status === 'issued' ? 'Posted' : 
-               invoice.display_status === 'paid' ? 'Paid' :
-               invoice.display_status === 'overdue' ? 'Overdue' :
-               invoice.display_status === 'draft' ? 'Draft' : 'Issued'}
+              {invoice.display_status === 'issued' ? 'Posted' :
+                invoice.display_status === 'paid' ? 'Paid' :
+                  invoice.display_status === 'overdue' ? 'Overdue' :
+                    invoice.display_status === 'draft' ? 'Draft' : 'Issued'}
             </span>
             <button className="icon-btn" onClick={onClose}><X size={20} /></button>
           </div>
@@ -811,7 +811,7 @@ function InvoiceViewModal({ invoice, customers, onClose, onEdit }: {
               <div className="invoice-modern-value-large">{cust?.name || '—'}</div>
               {cust?.billing_address && <div className="invoice-modern-address">{cust.billing_address}</div>}
             </div>
-            
+
             <div className="invoice-modern-info-col">
               <div className="invoice-modern-label">INVOICE DATE</div>
               <div className="invoice-modern-value">{fmtDate(invoice.invoice_date)}</div>
@@ -823,14 +823,14 @@ function InvoiceViewModal({ invoice, customers, onClose, onEdit }: {
           {/* Invoice Lines Section */}
           <div className="invoice-modern-section">
             <h3 className="invoice-modern-section-title">Invoice Lines</h3>
-            
+
             <table className="invoice-modern-table">
               <thead>
                 <tr>
                   <th>Product</th>
-                  <th style={{textAlign: 'right'}}>Qty</th>
-                  <th style={{textAlign: 'right'}}>Price</th>
-                  <th style={{textAlign: 'right'}}>Amount</th>
+                  <th style={{ textAlign: 'right' }}>Qty</th>
+                  <th style={{ textAlign: 'right' }}>Price</th>
+                  <th style={{ textAlign: 'right' }}>Amount</th>
                 </tr>
               </thead>
               <tbody>
@@ -840,9 +840,9 @@ function InvoiceViewModal({ invoice, customers, onClose, onEdit }: {
                       <div className="invoice-modern-product">{item.description}</div>
                       {item.hsn_sac && <div className="invoice-modern-product-meta">HSN/SAC: {item.hsn_sac}</div>}
                     </td>
-                    <td style={{textAlign: 'right'}}>{fmtQty(item.quantity)}</td>
-                    <td style={{textAlign: 'right'}}>{money(item.unit_price_minor)}</td>
-                    <td style={{textAlign: 'right'}} className="invoice-modern-amount">{money(item.line_total_minor + item.gst_tax_minor)}</td>
+                    <td style={{ textAlign: 'right' }}>{fmtQty(item.quantity)}</td>
+                    <td style={{ textAlign: 'right' }}>{money(item.unit_price_minor)}</td>
+                    <td style={{ textAlign: 'right' }} className="invoice-modern-amount">{money(item.line_total_minor + item.gst_tax_minor)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -899,14 +899,14 @@ function InvoiceModal({ customers, products, gstRates, orgDetail, orgId, onClose
   const [lines, setLines] = useState<InvoiceLine[]>(
     (editing?.items?.length
       ? editing.items.map(it => ({
-          product: it.product || '', description: it.description, quantity: fmtQty(it.quantity),
-          unit_price_minor: String(it.unit_price_minor), discount_minor: String(it.discount_minor),
-          gst_rate_bps: it.gst_rate_bps, gst_rate_name: it.gst_rate_name, hsn_sac: it.hsn_sac,
-        }))
+        product: it.product || '', description: it.description, quantity: fmtQty(it.quantity),
+        unit_price_minor: String(it.unit_price_minor), discount_minor: String(it.discount_minor),
+        gst_rate_bps: it.gst_rate_bps, gst_rate_name: it.gst_rate_name, hsn_sac: it.hsn_sac,
+      }))
       : [{
-          product: '', description: '', quantity: '1', unit_price_minor: '0',
-          discount_minor: '0', gst_rate_bps: 0, gst_rate_name: 'No GST', hsn_sac: '',
-        }])
+        product: '', description: '', quantity: '1', unit_price_minor: '0',
+        discount_minor: '0', gst_rate_bps: 0, gst_rate_name: 'No GST', hsn_sac: '',
+      }])
   )
 
   const activeRates = gstRates.filter(r => r.active)
@@ -915,7 +915,7 @@ function InvoiceModal({ customers, products, gstRates, orgDetail, orgId, onClose
   useEffect(() => {
     api.getActiveSchedules(orgId)
       .then(r => setSchedules(r.results.filter(s => s.enabled && !s.archived)))
-      .catch(() => {})
+      .catch(() => { })
   }, [orgId])
 
   const updateLine = (i: number, patch: Partial<InvoiceLine>) =>
@@ -1076,13 +1076,13 @@ function InvoiceModal({ customers, products, gstRates, orgDetail, orgId, onClose
                 <table className="invoice-lines-table-clean">
                   <thead>
                     <tr>
-                      <th style={{width: '25%'}}>Product</th>
-                      <th style={{width: '25%'}}>Description</th>
-                      <th style={{width: '10%'}}>Quantity</th>
-                      <th style={{width: '12%'}}>Price</th>
-                      <th style={{width: '15%'}}>Taxes</th>
-                      <th style={{width: '10%'}}>Subtotal</th>
-                      <th style={{width: '3%'}}></th>
+                      <th style={{ width: '25%' }}>Product</th>
+                      <th style={{ width: '25%' }}>Description</th>
+                      <th style={{ width: '10%' }}>Quantity</th>
+                      <th style={{ width: '12%' }}>Price</th>
+                      <th style={{ width: '15%' }}>Taxes</th>
+                      <th style={{ width: '10%' }}>Subtotal</th>
+                      <th style={{ width: '3%' }}></th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1092,9 +1092,9 @@ function InvoiceModal({ customers, products, gstRates, orgDetail, orgId, onClose
                       return (
                         <tr key={i}>
                           <td>
-                            <select 
-                              className="invoice-table-select" 
-                              value={l.product} 
+                            <select
+                              className="invoice-table-select"
+                              value={l.product}
                               onChange={e => onProduct(i, e.target.value)}
                             >
                               <option value="">Select product</option>
@@ -1104,40 +1104,53 @@ function InvoiceModal({ customers, products, gstRates, orgDetail, orgId, onClose
                             </select>
                           </td>
                           <td>
-                            <input 
-                              className="invoice-table-input" 
-                              value={l.description} 
-                              onChange={e => updateLine(i, { description: e.target.value })} 
-                              placeholder="Description" 
-                              required 
+                            <input
+                              className="invoice-table-input"
+                              value={l.description}
+                              onChange={e => updateLine(i, { description: e.target.value })}
+                              placeholder="Description"
+                              required
                             />
                           </td>
                           <td>
-                            <input 
-                              className="invoice-table-input" 
-                              type="number" 
-                              min="0.01" 
-                              step="0.01" 
-                              value={l.quantity} 
-                              onChange={e => updateLine(i, { quantity: e.target.value })} 
-                              required 
+                            <input
+                              className="invoice-table-input"
+                              type="number"
+                              min="0.01"
+                              step="0.01"
+                              value={l.quantity}
+                              onChange={e => updateLine(i, { quantity: e.target.value })}
+                              required
                             />
                           </td>
                           <td>
-                            <input 
-                              className="invoice-table-input" 
-                              type="number" 
-                              min="0.01" 
-                              step="0.01" 
-                              value={(parseInt(l.unit_price_minor) / 100).toFixed(2)} 
-                              onChange={e => updateLine(i, { unit_price_minor: String(Math.round(parseFloat(e.target.value || '0') * 100)) })} 
-                              required 
+                            <input
+                              className="invoice-table-input"
+                              type="number"
+                              min="0"
+                              step="1"
+                              value={l.unit_price_minor === '' ? '' : String(Math.round((parseInt(l.unit_price_minor, 10) || 0) / 100))}
+                              onKeyDown={e => {
+                                if (['.', '-', '+', 'e', 'E'].includes(e.key)) e.preventDefault()
+                              }}
+                              onChange={e => {
+                                const raw = e.target.value
+                                if (raw === '') {
+                                  updateLine(i, { unit_price_minor: '' })
+                                  return
+                                }
+                                const rupees = Math.max(0, Math.floor(Number(raw)))
+                                if (!Number.isNaN(rupees)) {
+                                  updateLine(i, { unit_price_minor: String(rupees * 100) })
+                                }
+                              }}
+                              required
                             />
                           </td>
                           <td>
-                            <select 
-                              className="invoice-table-select" 
-                              value={l.gst_rate_bps ? activeRates.find(r => r.rate_bps === l.gst_rate_bps)?.id || '' : ''} 
+                            <select
+                              className="invoice-table-select"
+                              value={l.gst_rate_bps ? activeRates.find(r => r.rate_bps === l.gst_rate_bps)?.id || '' : ''}
                               onChange={e => onGst(i, e.target.value)}
                             >
                               <option value="">No Tax</option>
@@ -1151,9 +1164,9 @@ function InvoiceModal({ customers, products, gstRates, orgDetail, orgId, onClose
                           </td>
                           <td>
                             {lines.length > 1 && (
-                              <button 
-                                type="button" 
-                                className="invoice-table-delete" 
+                              <button
+                                type="button"
+                                className="invoice-table-delete"
                                 onClick={() => setLines(ls => ls.filter((_, idx) => idx !== i))}
                                 title="Remove line"
                               >
@@ -1168,12 +1181,12 @@ function InvoiceModal({ customers, products, gstRates, orgDetail, orgId, onClose
                 </table>
               </div>
 
-              <button 
-                type="button" 
-                className="invoice-add-line-btn" 
-                onClick={() => setLines(ls => [...ls, { 
+              <button
+                type="button"
+                className="invoice-add-line-btn"
+                onClick={() => setLines(ls => [...ls, {
                   product: '', description: '', quantity: '1', unit_price_minor: '0',
-                  discount_minor: '0', gst_rate_bps: 0, gst_rate_name: 'No GST', hsn_sac: '' 
+                  discount_minor: '0', gst_rate_bps: 0, gst_rate_name: 'No GST', hsn_sac: ''
                 }])}
               >
                 <Plus size={15} /> Add a line
@@ -1203,7 +1216,7 @@ function InvoiceModal({ customers, products, gstRates, orgDetail, orgId, onClose
             </div>
           </div>
 
-          {err && <div className="form-error" style={{padding: '0 32px'}}>{err}</div>}
+          {err && <div className="form-error" style={{ padding: '0 32px' }}>{err}</div>}
 
           {/* Footer Actions */}
           <div className="invoice-form-clean-footer">
@@ -1772,7 +1785,7 @@ function ScheduleFormModal({
   useEffect(() => {
     api.reminderTemplates(org.id)
       .then(r => setTemplates(r.results.filter(t => t.active && t.channel === 'email')))
-      .catch(() => {})
+      .catch(() => { })
   }, [org.id])
 
   const setStep = (id: string, patch: Partial<StepDraft>) =>
@@ -1787,12 +1800,12 @@ function ScheduleFormModal({
 
   const moveUp = (idx: number) => {
     if (idx === 0) return
-    setSteps(prev => { const a = [...prev]; [a[idx - 1], a[idx]] = [a[idx], a[idx - 1]]; return a })
+    setSteps(prev => { const a = [...prev];[a[idx - 1], a[idx]] = [a[idx], a[idx - 1]]; return a })
   }
 
   const moveDown = (idx: number) => {
     if (idx === steps.length - 1) return
-    setSteps(prev => { const a = [...prev]; [a[idx], a[idx + 1]] = [a[idx + 1], a[idx]]; return a })
+    setSteps(prev => { const a = [...prev];[a[idx], a[idx + 1]] = [a[idx + 1], a[idx]]; return a })
   }
 
   const validate = (): boolean => {
@@ -2040,15 +2053,15 @@ function ScheduleFormModal({
 function notifTitle(n: Notification): string {
   switch (n.event_type) {
     case 'reminder_approval': return 'Reminder Awaiting Approval'
-    case 'reminder_failed':   return 'Reminder Delivery Failed'
-    case 'import_complete':   return 'Import Completed'
-    case 'import_failed':     return 'Import Failed'
+    case 'reminder_failed': return 'Reminder Delivery Failed'
+    case 'import_complete': return 'Import Completed'
+    case 'import_failed': return 'Import Failed'
     case 'reconciliation_review': return 'Reconciliation Needs Review'
-    case 'forecast_failed':   return 'Forecast Failed'
+    case 'forecast_failed': return 'Forecast Failed'
     case 'subscription_changed': return 'Subscription Changed'
-    case 'security_event':    return 'Security Event'
+    case 'security_event': return 'Security Event'
     case 'membership_changed': return 'Team Membership Changed'
-    case 'payment_gateway':   return 'Payment Gateway Event'
+    case 'payment_gateway': return 'Payment Gateway Event'
     default: return n.event_type.replace(/_/g, ' ')
   }
 }
@@ -2059,8 +2072,8 @@ function buildDetailLine(n: Notification, d: NotificationDetails): string {
     case 'reminder_approval': {
       if (!d.customer_name && !d.invoice_number) return ''
       const name = d.customer_name || 'Customer'
-      const inv  = d.invoice_number ? `Invoice ${d.invoice_number}` : ''
-      const amt  = d.outstanding_minor != null ? `, ${money(d.outstanding_minor)} due` : ''
+      const inv = d.invoice_number ? `Invoice ${d.invoice_number}` : ''
+      const amt = d.outstanding_minor != null ? `, ${money(d.outstanding_minor)} due` : ''
       const over = d.days_overdue && d.days_overdue > 0
         ? `, ${d.days_overdue} day${d.days_overdue !== 1 ? 's' : ''} overdue`
         : (d.due_date ? `, due ${fmtDate(d.due_date)}` : '')
@@ -2069,7 +2082,7 @@ function buildDetailLine(n: Notification, d: NotificationDetails): string {
     }
     case 'reminder_failed': {
       const name = d.customer_name || ''
-      const inv  = d.invoice_number ? `Invoice ${d.invoice_number}` : ''
+      const inv = d.invoice_number ? `Invoice ${d.invoice_number}` : ''
       const reason = d.block_reason ? ` · ${d.block_reason}` : ''
       return [name, inv].filter(Boolean).join(' · ') + reason
     }
@@ -2077,12 +2090,12 @@ function buildDetailLine(n: Notification, d: NotificationDetails): string {
       const file = d.file_name || 'File'
       const type = d.batch_type === 'bank_statement' ? 'bank statement' : 'invoices'
       const rows = d.rows_created != null ? ` · ${d.rows_created} created` : ''
-      const rej  = d.rows_rejected && d.rows_rejected > 0 ? `, ${d.rows_rejected} rejected` : ''
+      const rej = d.rows_rejected && d.rows_rejected > 0 ? `, ${d.rows_rejected} rejected` : ''
       return `${file} (${type})${rows}${rej}`
     }
     case 'import_failed': {
       const file = d.file_name || 'Import failed'
-      const rej  = d.rows_rejected && d.rows_rejected > 0 ? ` · ${d.rows_rejected} rows failed` : ''
+      const rej = d.rows_rejected && d.rows_rejected > 0 ? ` · ${d.rows_rejected} rows failed` : ''
       return `${file}${rej}`
     }
     case 'reconciliation_review': {
@@ -2645,22 +2658,22 @@ function RemindersPage({
     if (!deepLinkJobId) return
     setView('pending')
     onDeepLinkConsumed?.()
-    ;(async () => {
-      setLoading(true)
-      try {
-        const fullJob = await api.getReminderJobWithPreview(org.id, deepLinkJobId)
-        setPreviewJob(fullJob)
-        setCustomIntro(fullJob.approved_custom_intro || '')
-        setCustomClosing(fullJob.approved_custom_closing || '')
-        setShowPreviewModal(true)
-        loadJobs('proposed')
-      } catch (err) {
-        setError(err instanceof ApiError ? err.message : 'Could not load reminder details')
-        loadJobs('proposed')
-      } finally {
-        setLoading(false)
-      }
-    })()
+      ; (async () => {
+        setLoading(true)
+        try {
+          const fullJob = await api.getReminderJobWithPreview(org.id, deepLinkJobId)
+          setPreviewJob(fullJob)
+          setCustomIntro(fullJob.approved_custom_intro || '')
+          setCustomClosing(fullJob.approved_custom_closing || '')
+          setShowPreviewModal(true)
+          loadJobs('proposed')
+        } catch (err) {
+          setError(err instanceof ApiError ? err.message : 'Could not load reminder details')
+          loadJobs('proposed')
+        } finally {
+          setLoading(false)
+        }
+      })()
   }, [deepLinkJobId]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Seed default setup
@@ -3519,6 +3532,36 @@ export default function App() {
   const [logoutConfirm, setLogoutConfirm] = useState(false)
   const [loggingOut, setLoggingOut] = useState(false)
   const logoutCancelRef = useRef<HTMLButtonElement>(null)
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false)
+  const profileMenuRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!profileMenuOpen) return
+    const onMouseDown = (e: MouseEvent) => {
+      if (profileMenuRef.current && !profileMenuRef.current.contains(e.target as Node)) {
+        setProfileMenuOpen(false)
+      }
+    }
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setProfileMenuOpen(false)
+    }
+    document.addEventListener('mousedown', onMouseDown)
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', onMouseDown)
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [profileMenuOpen])
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [mobileMenuOpen])
 
   // Data state
   const [dashboard, setDashboard] = useState<DashboardData | null>(null)
@@ -3568,7 +3611,7 @@ export default function App() {
       setProducts(pr.results || [])
       setGstRates(gr.results || [])
       // Fetch org detail (state) for GST place-of-supply display.
-      api.organization(activeOrg.id).then(setOrgDetail).catch(() => {})
+      api.organization(activeOrg.id).then(setOrgDetail).catch(() => { })
     } catch {
       setNotice('Unable to reach the API. Start the backend and refresh.')
     }
@@ -3749,7 +3792,7 @@ export default function App() {
         <thead><tr><th>CUSTOMER</th><th>INVOICE</th><th>DATE</th><th>DUE</th><th>TOTAL</th><th>BALANCE</th><th>STATUS</th><th></th></tr></thead>
         <tbody>
           {filtered.map(i => (
-            <tr key={i.id} onClick={() => { setViewingInvoice(i); setModal('view-invoice') }} style={{cursor: 'pointer'}}>
+            <tr key={i.id} onClick={() => { setViewingInvoice(i); setModal('view-invoice') }} style={{ cursor: 'pointer' }}>
               <td className="strong">{i.customer_name}</td>
               <td className="invoice-number-cell">{i.invoice_number}</td>
               <td>{fmtDate(i.invoice_date)}</td>
@@ -3768,9 +3811,28 @@ export default function App() {
 
   return (
     <div className="app-shell">
+      {mobileMenuOpen && (
+        <div
+          className="sidebar-backdrop"
+          onClick={() => setMobileMenuOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
       {/* Sidebar */}
-      <aside className="sidebar">
-        <div className="brand"><div className="brand-icon"><Activity size={19} /></div><span>FinPilot <b>AI</b></span></div>
+      <aside className={`sidebar ${mobileMenuOpen ? 'mobile-open' : ''}`}>
+        <div className="brand">
+          <div className="brand-icon"><Activity size={19} /></div>
+          <span>FinPilot <b>AI</b></span>
+          <button
+            type="button"
+            className="icon-btn sidebar-close-btn"
+            onClick={() => setMobileMenuOpen(false)}
+            aria-label="Close navigation menu"
+          >
+            <X size={18} />
+          </button>
+        </div>
         <button className="org-switch">
           <div className="org-avatar">{org.name.slice(0, 1).toUpperCase()}</div>
           <span><strong>{org.name}</strong><small>{org.role} account</small></span>
@@ -3779,26 +3841,22 @@ export default function App() {
         <div className="nav-label">WORKSPACE</div>
         <nav>
           {nav.map(n => (
-            <button key={n.name} className={`nav-item ${page === n.name ? 'active' : ''}`} onClick={() => { setPage(n.name); setQuery(''); setStatusFilter('') }}>
+            <button key={n.name} className={`nav-item ${page === n.name ? 'active' : ''}`} onClick={() => { setPage(n.name); setQuery(''); setStatusFilter(''); setMobileMenuOpen(false) }}>
               <n.icon size={17} />{n.name}
               {n.soon && <span className="soon">SOON</span>}
             </button>
           ))}
         </nav>
         <div className="sidebar-bottom">
-          <button className="nav-item" onClick={() => setPage('Notifications')}>
-            <Bell size={17} />Notifications
-            {unreadCount > 0 && <span className="soon">{unreadCount}</span>}
-          </button>
           {/* AUDIT LOG DISABLED — uncomment to re-enable */}
           {/* <button className="nav-item" onClick={() => setPage('Audit Log')}><ShieldCheck size={17} />Audit Log</button> */}
-          <button className="nav-item" onClick={() => setPage('Settings')}><Settings2 size={17} />Settings</button>
+          <button className="nav-item" onClick={() => { setPage('Settings'); setMobileMenuOpen(false) }}><Settings2 size={17} />Settings</button>
           <div className="profile">
             <div className="avatar">{user.full_name?.slice(0, 1) || user.email.slice(0, 1)}</div>
             <span><strong>{user.full_name || user.email}</strong><small>{user.email}</small></span>
           </div>
           <button
-            onClick={() => setLogoutConfirm(true)}
+            onClick={() => { setMobileMenuOpen(false); setLogoutConfirm(true) }}
             title="Sign out"
             className="logout-row-btn"
             disabled={loggingOut}
@@ -3812,7 +3870,18 @@ export default function App() {
       {/* Main content */}
       <main className="main">
         <header className="topbar">
-          <div className="crumb">Workspace <span>/</span> <b>{page}</b></div>
+          <div className="topbar-left">
+            <button
+              type="button"
+              className="icon-btn mobile-menu-btn"
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Open navigation menu"
+              title="Open navigation menu"
+            >
+              <Menu size={20} />
+            </button>
+            <div className="crumb">Workspace <span>/</span> <b>{page}</b></div>
+          </div>
           <div className="top-actions">
             <div className="period"><span className="live-dot" />Live data</div>
             <ThemeToggle />
@@ -3830,7 +3899,98 @@ export default function App() {
             >
               <LogOut size={18} />
             </button>
-            <div className="avatar mini">{user.full_name?.slice(0, 1) || 'U'}</div>
+            <div className="profile-menu-wrap" ref={profileMenuRef}>
+              <button
+                type="button"
+                className="avatar mini profile-avatar-btn"
+                onClick={() => setProfileMenuOpen(o => !o)}
+                aria-expanded={profileMenuOpen}
+                aria-haspopup="menu"
+                aria-label="Open profile menu"
+                title={user.full_name || user.email}
+              >
+                {user.full_name?.slice(0, 1).toUpperCase() || user.email.slice(0, 1).toUpperCase()}
+              </button>
+
+              {profileMenuOpen && (
+                <div className="profile-dropdown" role="menu" aria-label="Account menu">
+                  <div className="profile-dropdown-card">
+                    <div className="profile-dropdown-avatar">
+                      {(user.full_name?.slice(0, 1) || user.email.slice(0, 1)).toUpperCase()}
+                      <span className="profile-online-dot" />
+                    </div>
+                    <div className="profile-dropdown-identity">
+                      <div className="profile-dropdown-name-row">
+                        <strong>{user.full_name || 'User'}</strong>
+                        <span className="profile-active-badge">Active</span>
+                      </div>
+                      <small>{user.email}</small>
+                      <span className="profile-role-badge">
+                        <span className="profile-role-dot" />
+                        {org.role.toUpperCase()}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="profile-dropdown-list">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="profile-dropdown-item is-highlighted"
+                      onClick={() => { setProfileMenuOpen(false); setPage('Settings') }}
+                    >
+                      <UserCircle size={16} />
+                      <span>My Profile</span>
+                      <span className="profile-item-dot" />
+                    </button>
+
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="profile-dropdown-item"
+                      onClick={() => { setProfileMenuOpen(false); setPage('Settings') }}
+                    >
+                      <Building2 size={16} />
+                      <span>Organization Settings</span>
+                      <span className="profile-item-meta">{org.name}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="profile-dropdown-item"
+                      onClick={() => { setProfileMenuOpen(false); setPage('Settings') }}
+                    >
+                      <Shield size={16} />
+                      <span>Security &amp; Password</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="profile-dropdown-item"
+                      onClick={() => { setProfileMenuOpen(false); setPage('Notifications') }}
+                    >
+                      <Bell size={16} />
+                      <span>Notification Preferences</span>
+                    </button>
+                  </div>
+
+                  <div className="profile-dropdown-divider" />
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="profile-dropdown-item profile-dropdown-signout"
+                    disabled={loggingOut}
+                    onClick={() => { setProfileMenuOpen(false); setLogoutConfirm(true) }}
+                  >
+                    <LogOut size={16} />
+                    <span>{loggingOut ? 'Signing out…' : 'Sign Out'}</span>
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </header>
 
@@ -3906,7 +4066,7 @@ export default function App() {
 
           {/* -- Due in 7 days -- */}
           {page === 'Due in 7 days' && (() => {
-            const today = new Date(); today.setHours(0,0,0,0)
+            const today = new Date(); today.setHours(0, 0, 0, 0)
             const in7 = new Date(today); in7.setDate(today.getDate() + 7)
             const dueRows = invoices.filter(inv => {
               if (inv.balance_minor <= 0) return false
@@ -3925,40 +4085,40 @@ export default function App() {
                 {dueRows.length === 0
                   ? <div className="empty">No invoices due in the next 7 days.</div>
                   : <>
-                      <div className="table-wrap">
-                        <table>
-                          <thead>
-                            <tr>
-                              <th>CUSTOMER</th>
-                              <th>INVOICE #</th>
-                              <th>INVOICE DATE</th>
-                              <th>DUE DATE</th>
-                              <th>TOTAL</th>
-                              <th>PAID</th>
-                              <th>OUTSTANDING</th>
-                              <th>STATUS</th>
+                    <div className="table-wrap">
+                      <table>
+                        <thead>
+                          <tr>
+                            <th>CUSTOMER</th>
+                            <th>INVOICE #</th>
+                            <th>INVOICE DATE</th>
+                            <th>DUE DATE</th>
+                            <th>TOTAL</th>
+                            <th>PAID</th>
+                            <th>OUTSTANDING</th>
+                            <th>STATUS</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {dueRows.map(inv => (
+                            <tr key={inv.id}
+                              style={{ cursor: 'pointer' }}
+                              onClick={() => { setViewingInvoice(inv); setModal('view-invoice') }}
+                            >
+                              <td className="strong">{inv.customer_name}</td>
+                              <td className="invoice-number-cell">{inv.invoice_number}</td>
+                              <td>{fmtDate(inv.invoice_date)}</td>
+                              <td>{fmtDate(inv.due_date)}</td>
+                              <td className="amount">{money(inv.total_minor)}</td>
+                              <td className="amount">{money(inv.paid_minor)}</td>
+                              <td className="amount">{money(inv.balance_minor)}</td>
+                              <td><StatusBadge s={inv.display_status} /></td>
                             </tr>
-                          </thead>
-                          <tbody>
-                            {dueRows.map(inv => (
-                              <tr key={inv.id}
-                                style={{ cursor: 'pointer' }}
-                                onClick={() => { setViewingInvoice(inv); setModal('view-invoice') }}
-                              >
-                                <td className="strong">{inv.customer_name}</td>
-                                <td className="invoice-number-cell">{inv.invoice_number}</td>
-                                <td>{fmtDate(inv.invoice_date)}</td>
-                                <td>{fmtDate(inv.due_date)}</td>
-                                <td className="amount">{money(inv.total_minor)}</td>
-                                <td className="amount">{money(inv.paid_minor)}</td>
-                                <td className="amount">{money(inv.balance_minor)}</td>
-                                <td><StatusBadge s={inv.display_status} /></td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    </>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </>
                 }
               </div>
             )
@@ -3982,59 +4142,59 @@ export default function App() {
                 {owingRows.length === 0
                   ? <div className="empty">No outstanding balances. All invoices are settled.</div>
                   : owingRows.map(({ customer: c, invoices: cinv, total }) => (
-                      <div key={c.id} className="owing-customer-block">
-                        <div className="owing-customer-head">
-                          <div className="owing-customer-name">
-                            <div className="owing-avatar">{c.name.slice(0,1).toUpperCase()}</div>
-                            <div>
-                              <strong>{c.name}</strong>
-                              {c.email && <span className="owing-meta">{c.email}</span>}
-                            </div>
-                          </div>
-                          <div className="owing-customer-total">
-                            <span className="owing-label">Total outstanding</span>
-                            <strong className="owing-amount">{money(total)}</strong>
+                    <div key={c.id} className="owing-customer-block">
+                      <div className="owing-customer-head">
+                        <div className="owing-customer-name">
+                          <div className="owing-avatar">{c.name.slice(0, 1).toUpperCase()}</div>
+                          <div>
+                            <strong>{c.name}</strong>
+                            {c.email && <span className="owing-meta">{c.email}</span>}
                           </div>
                         </div>
-                        <div className="table-wrap">
-                          <table>
-                            <thead>
-                              <tr>
-                                <th>INVOICE #</th>
-                                <th>INVOICE DATE</th>
-                                <th>DUE DATE</th>
-                                <th>TOTAL</th>
-                                <th>PAID</th>
-                                <th>OUTSTANDING</th>
-                                <th>OVERDUE</th>
-                                <th>STATUS</th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {cinv.map(inv => {
-                                const isOverdue = inv.display_status === 'overdue'
-                                const overdueAmt = isOverdue ? inv.balance_minor : 0
-                                return (
-                                  <tr key={inv.id}
-                                    style={{ cursor: 'pointer' }}
-                                    onClick={() => { setViewingInvoice(inv); setModal('view-invoice') }}
-                                  >
-                                    <td className="strong">{inv.invoice_number}</td>
-                                    <td>{fmtDate(inv.invoice_date)}</td>
-                                    <td>{fmtDate(inv.due_date)}</td>
-                                    <td className="amount">{money(inv.total_minor)}</td>
-                                    <td className="amount">{money(inv.paid_minor)}</td>
-                                    <td className="amount">{money(inv.balance_minor)}</td>
-                                    <td className={isOverdue ? 'amount' : ''}>{isOverdue ? money(overdueAmt) : '—'}</td>
-                                    <td><StatusBadge s={inv.display_status} /></td>
-                                  </tr>
-                                )
-                              })}
-                            </tbody>
-                          </table>
+                        <div className="owing-customer-total">
+                          <span className="owing-label">Total outstanding</span>
+                          <strong className="owing-amount">{money(total)}</strong>
                         </div>
                       </div>
-                    ))
+                      <div className="table-wrap">
+                        <table>
+                          <thead>
+                            <tr>
+                              <th>INVOICE #</th>
+                              <th>INVOICE DATE</th>
+                              <th>DUE DATE</th>
+                              <th>TOTAL</th>
+                              <th>PAID</th>
+                              <th>OUTSTANDING</th>
+                              <th>OVERDUE</th>
+                              <th>STATUS</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {cinv.map(inv => {
+                              const isOverdue = inv.display_status === 'overdue'
+                              const overdueAmt = isOverdue ? inv.balance_minor : 0
+                              return (
+                                <tr key={inv.id}
+                                  style={{ cursor: 'pointer' }}
+                                  onClick={() => { setViewingInvoice(inv); setModal('view-invoice') }}
+                                >
+                                  <td className="strong">{inv.invoice_number}</td>
+                                  <td>{fmtDate(inv.invoice_date)}</td>
+                                  <td>{fmtDate(inv.due_date)}</td>
+                                  <td className="amount">{money(inv.total_minor)}</td>
+                                  <td className="amount">{money(inv.paid_minor)}</td>
+                                  <td className="amount">{money(inv.balance_minor)}</td>
+                                  <td className={isOverdue ? 'amount' : ''}>{isOverdue ? money(overdueAmt) : '—'}</td>
+                                  <td><StatusBadge s={inv.display_status} /></td>
+                                </tr>
+                              )
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  ))
                 }
               </div>
             )

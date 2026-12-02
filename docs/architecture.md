@@ -26,7 +26,7 @@ The backend is authoritative for money and organization access. A request identi
 | Reconciliation | `reconciliation` | Complete — bank transaction staging, deterministic + fuzzy matching, confirm/reject workflow |
 | Forecasting | `forecast` | Complete — 3 scenarios, 3 timing assumptions, historical delay calculation, insufficient-history detection |
 | AI assistant | `ai_assistant` | Complete — server-controlled tools, OpenAI integration with rule-based fallback, metadata-only logging |
-| Notifications | `notifications` | Complete — in-app notification center with deduplication |
+| Notifications | `notifications` | Complete — in-app notification center with deduplication, accessed via the header bell icon |
 | Subscriptions | `subscriptions` | Models complete — plan definitions, subscription status, billing events |
 | Platform admin | `platform_admin` | Complete — staff-only endpoints for org/user/audit management |
 | Exports | `exports` | Complete — CSV export for invoices, customers, payments |
