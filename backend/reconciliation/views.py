@@ -272,6 +272,13 @@ def confirm_match(request, match_id):
     inv = match.invoice
     amount = match.suggested_amount_minor
 
+    # SECURITY: Validate invoice belongs to the same organization as the match
+    if inv.organization_id != org.id:
+        return Response(
+            {"detail": "Invoice does not belong to the active organization."},
+            status=400,
+        )
+
     if amount > txn.available_minor():
         return Response(
             {"detail": f"Suggested amount exceeds available transaction amount."},
