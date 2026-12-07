@@ -2508,8 +2508,7 @@ function RemindersPage({
   const [toggleConfirm, setToggleConfirm] = useState<ReminderSchedule | null>(null)
 
   // Approval form state
-  const [customIntro, setCustomIntro] = useState('')
-  const [customClosing, setCustomClosing] = useState('')
+
   // Controls the left-pane collapse on mobile (< 900 px)
   const [detailsOpen, setDetailsOpen] = useState(true)
 
@@ -2632,8 +2631,6 @@ function RemindersPage({
       try {
         const fullJob = await api.getReminderJobWithPreview(org.id, deepLinkJobId)
         setPreviewJob(fullJob)
-        setCustomIntro(fullJob.approved_custom_intro || '')
-        setCustomClosing(fullJob.approved_custom_closing || '')
         setShowPreviewModal(true)
         loadJobs('proposed')
       } catch (err) {
@@ -2668,8 +2665,6 @@ function RemindersPage({
     try {
       const fullJob = await api.getReminderJobWithPreview(org.id, job.id)
       setPreviewJob(fullJob)
-      setCustomIntro(fullJob.approved_custom_intro || '')
-      setCustomClosing(fullJob.approved_custom_closing || '')
       setShowPreviewModal(true)
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Failed to load preview')
@@ -2685,8 +2680,7 @@ function RemindersPage({
     setError('')
     try {
       const res = await api.approveReminderJob(org.id, previewJob.id, {
-        custom_intro: customIntro,
-        custom_closing: customClosing,
+
       })
       setSuccess(res.detail || 'Reminder approved and queued for sending')
       setShowPreviewModal(false)
@@ -3293,55 +3287,9 @@ function RemindersPage({
                     </div>
                   </div>
 
-                  {/* Custom Introduction */}
-                  <label style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                    <span style={{ fontSize: '12px', fontWeight: 600, color: '#0f172a' }}>
-                      Custom Introduction{' '}
-                      <span style={{ fontWeight: 400, color: '#64748b' }}>(optional)</span>
-                    </span>
-                    <textarea
-                      rows={3}
-                      value={customIntro}
-                      onChange={e => setCustomIntro(e.target.value)}
-                      disabled={loading}
-                      placeholder="Add a personal message at the beginning of the email..."
-                      style={{
-                        width: '100%', boxSizing: 'border-box',
-                        padding: '8px 12px', border: '1px solid #d1d5db',
-                        borderRadius: '8px', fontSize: '13px',
-                        color: '#0f172a', background: 'white',
-                        resize: 'vertical', minHeight: '72px',
-                        outline: 'none', fontFamily: 'inherit',
-                        opacity: loading ? 0.6 : 1,
-                        cursor: loading ? 'not-allowed' : 'text'
-                      }}
-                    />
-                  </label>
 
-                  {/* Custom Closing */}
-                  <label style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                    <span style={{ fontSize: '12px', fontWeight: 600, color: '#0f172a' }}>
-                      Custom Closing{' '}
-                      <span style={{ fontWeight: 400, color: '#64748b' }}>(optional)</span>
-                    </span>
-                    <textarea
-                      rows={3}
-                      value={customClosing}
-                      onChange={e => setCustomClosing(e.target.value)}
-                      disabled={loading}
-                      placeholder="Add a personal message at the end of the email..."
-                      style={{
-                        width: '100%', boxSizing: 'border-box',
-                        padding: '8px 12px', border: '1px solid #d1d5db',
-                        borderRadius: '8px', fontSize: '13px',
-                        color: '#0f172a', background: 'white',
-                        resize: 'vertical', minHeight: '72px',
-                        outline: 'none', fontFamily: 'inherit',
-                        opacity: loading ? 0.6 : 1,
-                        cursor: loading ? 'not-allowed' : 'text'
-                      }}
-                    />
-                  </label>
+
+
 
                   {/* Email Subject (read-only) */}
                   <label style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -4447,3 +4395,6 @@ function AuditLogPage({ orgId }: { orgId: string }) {
   )
 }
 */
+
+
+

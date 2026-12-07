@@ -1,4 +1,4 @@
-"""
+﻿"""
 Enhanced email rendering for payment reminders.
 Includes invoice line items, payment history, and rich financial context.
 """
@@ -56,7 +56,7 @@ def build_invoice_context(invoice, customer, organization) -> Dict[str, Any]:
             'date': str(payment.payment_date),
             'amount': money_display(alloc.amount_minor),
             'method': payment.get_method_display(),
-            'reference': payment.reference or '—',
+            'reference': payment.reference or 'â€”',
         })
     
     # Build context dictionary
@@ -116,42 +116,11 @@ def render_html_email_body(context: Dict[str, Any], tone: str = 'friendly') -> s
         tone: 'issue', 'friendly', 'gentle', 'serious'
     """
     
-    # Determine greeting and opening based on tone
-    if tone == 'issue':
+    # Greeting based on tone
+    if tone in ('issue', 'gentle', 'serious'):
         greeting = f"Dear {context['customer_contact']},"
-        opening = f"""
-        <p>Thank you for your business! Please find your invoice details below.</p>
-        <p>Invoice <strong>{context['invoice_number']}</strong> dated <strong>{context['invoice_date']}</strong> 
-        is due on <strong>{context['due_date']}</strong>.</p>
-        """
-    elif tone == 'friendly':
+    else:  # friendly
         greeting = f"Hello {context['customer_contact']},"
-        if context['days_until_due'] > 0:
-            opening = f"""
-            <p>This is a friendly reminder that invoice <strong>{context['invoice_number']}</strong> 
-            is due in <strong>{context['days_until_due']} days</strong> on <strong>{context['due_date']}</strong>.</p>
-            """
-        else:
-            opening = f"""
-            <p>This is a friendly reminder that invoice <strong>{context['invoice_number']}</strong> 
-            is due today (<strong>{context['due_date']}</strong>).</p>
-            """
-    elif tone == 'gentle':
-        greeting = f"Dear {context['customer_contact']},"
-        opening = f"""
-        <p>We notice that invoice <strong>{context['invoice_number']}</strong> is now 
-        <strong>{context['days_overdue']} days overdue</strong> (due date: {context['due_date']}).</p>
-        <p>We understand that payment delays can happen. If you have already made the payment, 
-        please disregard this reminder.</p>
-        """
-    else:  # serious / final
-        greeting = f"Dear {context['customer_contact']},"
-        opening = f"""
-        <p><strong>IMPORTANT:</strong> Invoice <strong>{context['invoice_number']}</strong> 
-        is now <strong>{context['days_overdue']} days overdue</strong>.</p>
-        <p>We have sent multiple payment reminders. Please settle this invoice immediately 
-        to avoid any disruption to your account.</p>
-        """
     
     # Build line items table
     line_items_html = ""
@@ -271,19 +240,6 @@ def render_html_email_body(context: Dict[str, Any], tone: str = 'friendly') -> s
     </div>
     """
     
-    # Closing based on tone
-    if tone == 'serious':
-        closing = f"""
-        <p><strong>Action Required:</strong> Please arrange payment of <strong>{context['outstanding_amount']}</strong> immediately.</p>
-        <p>If you have any questions or concerns, please contact us at {context['business_email']} or {context['business_contact']}.</p>
-        """
-    else:
-        closing = f"""
-        <p>Please arrange payment of <strong>{context['outstanding_amount']}</strong> at your earliest convenience.</p>
-        <p>{context['payment_reference_instructions']}</p>
-        <p>If you have any questions, feel free to contact us at {context['business_email']}{' or ' + context['business_contact'] if context['business_contact'] else ''}.</p>
-        """
-    
     # Assemble complete HTML email
     html = f"""
     <!DOCTYPE html>
@@ -303,13 +259,12 @@ def render_html_email_body(context: Dict[str, Any], tone: str = 'friendly') -> s
             <!-- Body -->
             <div style="padding: 32px 24px; color: #374151; line-height: 1.6;">
                 {greeting}
-                {opening}
                 
                 {line_items_html}
                 {summary_html}
                 {payment_history_html}
                 
-                {closing}
+                <p>If you have any questions, feel free to contact us at {context['business_email']}{' or ' + context['business_contact'] if context['business_contact'] else ''}.</p>
                 
                 <p style="margin-top: 32px;">Best regards,<br><strong>{context['business_name']}</strong></p>
             </div>
@@ -343,3 +298,5 @@ def generate_email_subject(context: Dict[str, Any], tone: str = 'friendly') -> s
         return f"Payment Overdue: Invoice {invoice_num} ({context['days_overdue']} days)"
     else:  # serious / final
         return f"URGENT: Payment Required - Invoice {invoice_num}"
+
+

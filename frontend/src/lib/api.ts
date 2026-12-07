@@ -1,4 +1,4 @@
-/**
+﻿/**
  * API client — handles CSRF, org header, and error normalization.
  * All financial amounts from the API are integer Minor_Units (paise).
  */
@@ -273,7 +273,8 @@ async function request<T>(  // <T> = empty box = placeholder for the response ty
   method: string, path: string, body?: unknown, orgId?: string
 ): Promise<T> {                    //This means the function will return a Promise containing the response data of type T.👇
   const res = await fetch(path, {   //In simple words: this function sends a request and eventually gives us the backend response.
-    method,
+    method,  //Your project uses Fetch API, not Axios, for this request
+             //fetch() is a built-in JavaScript function used to communicate with servers through HTTP.
     credentials: 'include',  //include — relevant cookies are included.
     headers: headers(orgId),
     body: body !== undefined ? JSON.stringify(body) : undefined,   //Because JavaScript objects need to be converted into JSON text before being sent in a normal HTTP request body.
@@ -467,7 +468,8 @@ export const api = {
     request<ReminderSchedule>('POST', `/api/v1/reminders/schedules/${id}/set-default/`, {}, orgId),
 
   seedDefaultReminders: (orgId: string) =>
-    request<{ message: string; schedule_id: string; steps_created: number }>('POST', '/api/v1/reminders/seed-defaults/', {}, orgId),
+    request<{ message: string; schedule_id: string; steps_created: number }>
+  ('POST', '/api/v1/reminders/seed-defaults/', {}, orgId),
   // AI Assistant 
   ask: (orgId: string, question: string, session_id?: string) =>  // The part inside < > is TypeScript's generic type.
   //                                                            //It tells TypeScript what kind of response we expect:
