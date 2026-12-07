@@ -350,6 +350,7 @@ def org1_invoice1(db, org1, org1_customer1, org1_owner_user):
         created_by=org1_owner_user,
     )
     InvoiceItem.objects.create(
+        organization=org1,
         invoice=invoice,
         description="Consulting Services",
         quantity=Decimal("1.00"),
@@ -378,8 +379,7 @@ def org1_invoice2(db, org1, org1_customer2, org1_owner_user):
         notes="Test invoice 2 - overdue",
         created_by=org1_owner_user,
     )
-    InvoiceItem.objects.create(
-        invoice=invoice,
+    InvoiceItem.objects.create(organization=org1,invoice=invoice,
         description="Software License",
         quantity=Decimal("5.00"),
         unit_price_minor=10000,
@@ -441,8 +441,7 @@ def org2_invoice1(db, org2, org2_customer1, org2_owner_user):
         notes="Test invoice from Org2",
         created_by=org2_owner_user,
     )
-    InvoiceItem.objects.create(
-        invoice=invoice,
+    InvoiceItem.objects.create(organization=org1,invoice=invoice,
         description="Widget Assembly",
         quantity=Decimal("10.00"),
         unit_price_minor=2500,
@@ -497,4 +496,5 @@ def api_request_with_org(client, method, url, org_id, **kwargs):
 def api_request():
     """Fixture providing the helper function"""
     return api_request_with_org
+
 
