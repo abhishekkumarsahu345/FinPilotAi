@@ -1,5 +1,5 @@
-"""
-Security Test Fixtures — Multi-Org, Multi-Role, Multi-User
+﻿"""
+Security Test Fixtures â€” Multi-Org, Multi-Role, Multi-User
 
 Provides comprehensive test fixtures for security testing:
 - Two organizations (org1, org2)
@@ -53,13 +53,14 @@ def org_suspended(db):
 
 
 # ============================================================================
-# USERS & MEMBERSHIPS — ORG 1
+# USERS & MEMBERSHIPS â€” ORG 1
 # ============================================================================
 
 @pytest.fixture
 def org1_owner_user(db, org1):
     """Owner user in Org1"""
     user = User.objects.create_user(
+        username="owner1@acme.com",
         email="owner1@acme.com",
         password="SecurePass123!",
         first_name="Alice",
@@ -77,8 +78,7 @@ def org1_owner_user(db, org1):
 @pytest.fixture
 def org1_manager_user(db, org1):
     """Finance Manager user in Org1"""
-    user = User.objects.create_user(
-        email="manager1@acme.com",
+    user = User.objects.create_user(username="manager1@acme.com",email="manager1@acme.com",
         password="SecurePass123!",
         first_name="Bob",
         last_name="Manager",
@@ -95,8 +95,7 @@ def org1_manager_user(db, org1):
 @pytest.fixture
 def org1_accountant_user(db, org1):
     """Accountant user in Org1"""
-    user = User.objects.create_user(
-        email="accountant1@acme.com",
+    user = User.objects.create_user(username="accountant1@acme.com",email="accountant1@acme.com",
         password="SecurePass123!",
         first_name="Carol",
         last_name="Accountant",
@@ -113,8 +112,7 @@ def org1_accountant_user(db, org1):
 @pytest.fixture
 def org1_collections_user(db, org1):
     """Collections Executive user in Org1"""
-    user = User.objects.create_user(
-        email="collections1@acme.com",
+    user = User.objects.create_user(username="collections1@acme.com",email="collections1@acme.com",
         password="SecurePass123!",
         first_name="Dave",
         last_name="Collections",
@@ -131,8 +129,7 @@ def org1_collections_user(db, org1):
 @pytest.fixture
 def org1_viewer_user(db, org1):
     """Viewer (read-only) user in Org1"""
-    user = User.objects.create_user(
-        email="viewer1@acme.com",
+    user = User.objects.create_user(username="viewer1@acme.com",email="viewer1@acme.com",
         password="SecurePass123!",
         first_name="Eve",
         last_name="Viewer",
@@ -147,14 +144,13 @@ def org1_viewer_user(db, org1):
 
 
 # ============================================================================
-# USERS & MEMBERSHIPS — ORG 2
+# USERS & MEMBERSHIPS â€” ORG 2
 # ============================================================================
 
 @pytest.fixture
 def org2_owner_user(db, org2):
     """Owner user in Org2"""
-    user = User.objects.create_user(
-        email="owner2@widgets.com",
+    user = User.objects.create_user(username="owner2@widgets.com",email="owner2@widgets.com",
         password="SecurePass123!",
         first_name="Frank",
         last_name="Owner",
@@ -171,8 +167,7 @@ def org2_owner_user(db, org2):
 @pytest.fixture
 def org2_manager_user(db, org2):
     """Finance Manager user in Org2"""
-    user = User.objects.create_user(
-        email="manager2@widgets.com",
+    user = User.objects.create_user(username="manager2@widgets.com",email="manager2@widgets.com",
         password="SecurePass123!",
         first_name="Grace",
         last_name="Manager",
@@ -189,8 +184,7 @@ def org2_manager_user(db, org2):
 @pytest.fixture
 def org2_accountant_user(db, org2):
     """Accountant user in Org2"""
-    user = User.objects.create_user(
-        email="accountant2@widgets.com",
+    user = User.objects.create_user(username="accountant2@widgets.com",email="accountant2@widgets.com",
         password="SecurePass123!",
         first_name="Henry",
         last_name="Accountant",
@@ -207,8 +201,7 @@ def org2_accountant_user(db, org2):
 @pytest.fixture
 def suspended_org_user(db, org_suspended):
     """User in suspended organization"""
-    user = User.objects.create_user(
-        email="user@suspended.com",
+    user = User.objects.create_user(username="user@suspended.com",email="user@suspended.com",
         password="SecurePass123!",
         first_name="Inactive",
         last_name="User",
@@ -308,7 +301,7 @@ def suspended_org_client(suspended_org_user, org_suspended):
 
 
 # ============================================================================
-# TEST DATA — ORG 1
+# TEST DATA â€” ORG 1
 # ============================================================================
 
 @pytest.fixture
@@ -349,7 +342,7 @@ def org1_invoice1(db, org1, org1_customer1, org1_owner_user):
         invoice_date=date.today() - timedelta(days=10),
         due_date=date.today() + timedelta(days=20),
         status=Invoice.Status.ISSUED,
-        subtotal_minor=10000,  # ₹100.00
+        subtotal_minor=10000,  # â‚¹100.00
         discount_minor=0,
         tax_minor=1800,  # 18% GST
         total_minor=11800,
@@ -378,8 +371,8 @@ def org1_invoice2(db, org1, org1_customer2, org1_owner_user):
         invoice_date=date.today() - timedelta(days=60),
         due_date=date.today() - timedelta(days=30),  # Overdue
         status=Invoice.Status.ISSUED,
-        subtotal_minor=50000,  # ₹500.00
-        discount_minor=5000,  # ₹50 discount
+        subtotal_minor=50000,  # â‚¹500.00
+        discount_minor=5000,  # â‚¹50 discount
         tax_minor=8100,  # 18% on (50000-5000)
         total_minor=53100,
         notes="Test invoice 2 - overdue",
@@ -403,7 +396,7 @@ def org1_payment1(db, org1, org1_customer1, org1_owner_user):
         id=uuid.uuid4(),
         organization=org1,
         customer=org1_customer1,
-        amount_minor=20000,  # ₹200.00
+        amount_minor=20000,  # â‚¹200.00
         payment_date=date.today(),
         method=Payment.Method.BANK_TRANSFER,
         reference="TXN-20250125-001",
@@ -413,7 +406,7 @@ def org1_payment1(db, org1, org1_customer1, org1_owner_user):
 
 
 # ============================================================================
-# TEST DATA — ORG 2
+# TEST DATA â€” ORG 2
 # ============================================================================
 
 @pytest.fixture
@@ -441,7 +434,7 @@ def org2_invoice1(db, org2, org2_customer1, org2_owner_user):
         invoice_date=date.today() - timedelta(days=5),
         due_date=date.today() + timedelta(days=25),
         status=Invoice.Status.ISSUED,
-        subtotal_minor=25000,  # ₹250.00
+        subtotal_minor=25000,  # â‚¹250.00
         discount_minor=0,
         tax_minor=4500,  # 18% GST
         total_minor=29500,
@@ -466,7 +459,7 @@ def org2_payment1(db, org2, org2_customer1, org2_owner_user):
         id=uuid.uuid4(),
         organization=org2,
         customer=org2_customer1,
-        amount_minor=15000,  # ₹150.00
+        amount_minor=15000,  # â‚¹150.00
         payment_date=date.today(),
         method=Payment.Method.UPI,
         reference="UPI-20250125-002",
@@ -504,3 +497,4 @@ def api_request_with_org(client, method, url, org_id, **kwargs):
 def api_request():
     """Fixture providing the helper function"""
     return api_request_with_org
+
