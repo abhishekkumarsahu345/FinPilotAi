@@ -1,5 +1,5 @@
 from rest_framework.permissions import BasePermission
-from .models import Membership
+from .models import Membership, Organization
 
 # Roles that can write financial records
 WRITE_ROLES = {Membership.Role.OWNER, Membership.Role.MANAGER, Membership.Role.ACCOUNTANT}
@@ -15,6 +15,8 @@ class HasOrganizationAccess(BasePermission):
     verifies an active membership, and attaches it to request.membership.
     Read-only methods (GET/HEAD/OPTIONS) pass for any role.
     Mutating methods require WRITE_ROLES.
+    
+    SECURITY: Blocks suspended organization users from accessing any endpoints.
     """
     def has_permission(self, request, view):
         org_id = (
@@ -27,6 +29,7 @@ class HasOrganizationAccess(BasePermission):
             user=request.user,
             organization_id=org_id,
             active=True,
+            organization__status=Organization.Status.ACTIVE,  # SECURITY: Block suspended orgs
         ).first()
         if not membership:
             return False
