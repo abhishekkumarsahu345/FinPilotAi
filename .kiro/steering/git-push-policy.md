@@ -1,4 +1,4 @@
-# Git Push and Branch Policy
+# Git Push and Branch Policyy
 
 ## STOP and ask the user before any of these git operations:
 
