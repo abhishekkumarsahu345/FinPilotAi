@@ -1,0 +1,96 @@
+﻿...F......F........................................................................................F........................F....................................................
+============================================================
+TEST 1: SMTP Configuration
+============================================================
+Γ£ô EMAIL_BACKEND: django.core.mail.backends.locmem.EmailBackend
+Γ£ô EMAIL_HOST: smtp.gmail.com
+Γ£ô EMAIL_PORT: 587
+Γ£ô EMAIL_USE_TLS: True
+Γ£ô EMAIL_HOST_USER: forkiro043@gmail.com
+Γ£ô EMAIL_FROM: forkiro043@gmail.com
+
+Γ£à PASS: SMTP configuration loaded successfully
+.
+============================================================
+TEST 2: Redis Connection
+============================================================
+Γ£ô Broker URL: redis://127.0.0.1:6379/0# Add these lines to your backend/.env file
+
+Γ¥î FAIL: Cannot connect to Redis: invalid literal for int() with base 10: '0# Add these lines to your backend'
+Make sure Docker containers are running: docker-compose up -d
+.
+============================================================
+TEST 3: Database Connectivity
+============================================================
+
+Γ¥î FAIL: Database error: Database access not allowed, use the "django_db" mark, or the "db" or "transactional_db" fixtures to enable it.
+.E
+============================================================
+TEST 5: Celery Task Queueing
+============================================================
+
+Γ¥î FAIL: Task queueing failed: Database access not allowed, use the "django_db" mark, or the "db" or "transactional_db" fixtures to enable it.
+.
+=================================== ERRORS ====================================
+__________________ ERROR at setup of test_direct_email_send ___________________
+file C:\Users\abhis\OneDrive\Documents\ChatGPT\FinPilot AI\backend\test_email_workflow.py, line 113
+  def test_direct_email_send(recipient_email):
+E       fixture 'recipient_email' not found
+>       available fixtures: _dj_autoclear_mailbox, _django_clear_site_cache, _django_db_helper, _django_db_marker, _django_isolate_apps, _django_set_urlconf, _django_setup_unittest, _fail_for_invalid_template_variable, _live_server_helper, _template_string_if_invalid_marker, admin_client, admin_user, anyio_backend, anyio_backend_name, anyio_backend_options, async_client, async_rf, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, client, db, django_assert_max_num_queries, django_assert_num_queries, django_capture_on_commit_callbacks, django_db_blocker, django_db_createdb, django_db_keepdb, django_db_modify_db_settings, django_db_modify_db_settings_parallel_suffix, django_db_modify_db_settings_tox_suffix, django_db_modify_db_settings_xdist_suffix, django_db_reset_sequences, django_db_serialized_rollback, django_db_setup, django_db_use_migrations, django_isolated_apps, django_mail_dnsname, django_mail_patch_dns, django_test_environment, django_user_model, django_username_field, doctest_namespace, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, live_server, mailoutbox, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, rf, settings, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory, transactional_db
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+C:\Users\abhis\OneDrive\Documents\ChatGPT\FinPilot AI\backend\test_email_workflow.py:113
+================================== FAILURES ===================================
+______ ErrorHandlingTestCase.test_llm_unavailable_falls_back_gracefully _______
+ai_assistant\tests\test_error_handling.py:131: in test_llm_unavailable_falls_back_gracefully
+    self.assertTrue(mock_logger.warning.called)
+E   AssertionError: False is not true
+______ ErrorHandlingTestCase.test_unexpected_error_logged_with_traceback ______
+ai_assistant\tests\test_error_handling.py:156: in test_unexpected_error_logged_with_traceback
+    self.assertEqual(response.status_code, 500)
+E   AssertionError: 200 != 500
+____________ DefaultsSeedingTest.test_register_seeds_default_rates ____________
+products\tests\test_products_api.py:35: in test_register_seeds_default_rates
+    org_id = resp.json()["organization_id"]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'organization_id'
+_______ TestApprovalWorkflow.test_automatic_mode_creates_scheduled_job ________
+reminders\tests.py:268: in test_automatic_mode_creates_scheduled_job
+    assert job.status == ReminderJob.Status.SCHEDULED
+E   AssertionError: assert 'dispatched' == ReminderJob.Status.SCHEDULED
+E     
+E     - scheduled
+E     + dispatched
+============================== warnings summary ===============================
+test_email_workflow.py::test_smtp_configuration
+  C:\Users\abhis\OneDrive\Documents\ChatGPT\FinPilot AI\backend\.venv\Lib\site-packages\_pytest\python.py:161: PytestReturnNotNoneWarning: Test functions should return None, but test_email_workflow.py::test_smtp_configuration returned <class 'bool'>.
+  Did you mean to use `assert` instead of `return`?
+  See https://docs.pytest.org/en/stable/how-to/assert.html#return-not-none for more information.
+    warnings.warn(
+
+test_email_workflow.py::test_redis_connection
+  C:\Users\abhis\OneDrive\Documents\ChatGPT\FinPilot AI\backend\.venv\Lib\site-packages\_pytest\python.py:161: PytestReturnNotNoneWarning: Test functions should return None, but test_email_workflow.py::test_redis_connection returned <class 'bool'>.
+  Did you mean to use `assert` instead of `return`?
+  See https://docs.pytest.org/en/stable/how-to/assert.html#return-not-none for more information.
+    warnings.warn(
+
+test_email_workflow.py::test_database
+  C:\Users\abhis\OneDrive\Documents\ChatGPT\FinPilot AI\backend\.venv\Lib\site-packages\_pytest\python.py:161: PytestReturnNotNoneWarning: Test functions should return None, but test_email_workflow.py::test_database returned <class 'bool'>.
+  Did you mean to use `assert` instead of `return`?
+  See https://docs.pytest.org/en/stable/how-to/assert.html#return-not-none for more information.
+    warnings.warn(
+
+test_email_workflow.py::test_celery_task
+  C:\Users\abhis\OneDrive\Documents\ChatGPT\FinPilot AI\backend\.venv\Lib\site-packages\_pytest\python.py:161: PytestReturnNotNoneWarning: Test functions should return None, but test_email_workflow.py::test_celery_task returned <class 'bool'>.
+  Did you mean to use `assert` instead of `return`?
+  See https://docs.pytest.org/en/stable/how-to/assert.html#return-not-none for more information.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED ai_assistant/tests/test_error_handling.py::ErrorHandlingTestCase::test_llm_unavailable_falls_back_gracefully
+FAILED ai_assistant/tests/test_error_handling.py::ErrorHandlingTestCase::test_unexpected_error_logged_with_traceback
+FAILED products/tests/test_products_api.py::DefaultsSeedingTest::test_register_seeds_default_rates
+FAILED reminders/tests.py::TestApprovalWorkflow::test_automatic_mode_creates_scheduled_job
+ERROR test_email_workflow.py::test_direct_email_send
+4 failed, 177 passed, 4 warnings, 1 error in 68.01s (0:01:08)

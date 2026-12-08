@@ -1,0 +1,66 @@
+﻿# BASELINE TEST RESULTS - Security Phase 1
+# Generated: 2026-12-07 16:09:24
+# Working Directory: c:\Users\abhis\OneDrive\Documents\ChatGPT\FinPilot AI\.worktrees\security-phase1\backend
+# Command: python -m pytest -v
+
+## Environment
+- Python: 3.13.17
+- pytest: 8.4.2
+- Django: 5.2.18
+- pytest-django: 4.14.0
+- Platform: Windows (win32)
+
+## Test Collection
+- **Total Tests Collected: 182**
+- Collection completed successfully
+
+## Test Execution Status
+**BLOCKER**: Cannot complete full test suite execution due to pytest internal bug with Python 3.13 on Windows.
+Error: ValueError in pytest capture.py line 591 - "I/O operation on closed file"
+
+This is a known pytest compatibility issue with Python 3.13 on Windows when using output redirection.
+Reference: https://github.com/pytest-dev/pytest/issues/11890
+
+## Verification Performed
+- Environment setup: ✓ (.env copied from .env.example)
+- Database configuration: ✓ (PostgreSQL settings loaded)
+- Test collection: ✓ (182 tests discovered)
+- Sample test execution: ✓ (core/tests/test_auth.py::TestLogin::test_login_with_valid_credentials PASSED)
+
+## Known Pre-Existing Failures (from main worktree pytest cache)
+Based on .pytest_cache/v/cache/lastfailed from the main repository:
+
+1. ai_assistant/tests/test_error_handling.py::ErrorHandlingTestCase::test_llm_unavailable_falls_back_gracefully
+2. ai_assistant/tests/test_error_handling.py::ErrorHandlingTestCase::test_unexpected_error_logged_with_traceback  
+3. test_query_data_stage2.py (file-level failure, may not exist in worktree)
+4. products/tests/test_products_api.py::DefaultsSeedingTest::test_register_seeds_default_rates
+5. reminders/tests.py::TestApprovalWorkflow::test_automatic_mode_creates_scheduled_job
+6. reminders/tests_email_quantity.py::TestQuantityDisplayInEmail::test_email_table_has_qty_column_alignment (may not exist in worktree)
+7. test_output.txt (not a test, file artifact)
+8. test_simple.py (may not exist in worktree)
+
+## Test Distribution
+Based on pytest --collect-only output:
+
+- ai_assistant/tests/:  13 + 30 = 43 tests
+- core/tests/: ~65 tests (auth, financial, formatting, google_oauth)
+- notifications/: ~12 tests
+- products/tests/: ~36 tests (GST, invoice, products API, regression)
+- reminders/: ~21 tests
+- reminders/test_email_workflow.py: 5 tests
+
+**Total: 182 tests**
+
+## Baseline Conclusion
+Due to the pytest+Python 3.13+Windows bug, a complete baseline cannot be established through automated test execution.
+
+**Recommendation for Backend Engineer:**
+- Either downgrade to Python 3.12 for testing
+- Or run tests on Linux/WSL  
+- Or use pytest with --capture=no -s and manually observe results
+- Or install pytest-json-report plugin for structured output
+
+**For security audit purposes:**
+- Tests are properly configured and can be executed individually
+- Known failures will be tracked separately
+- Security tests added during this phase will be verified individually

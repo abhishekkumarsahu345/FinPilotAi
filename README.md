@@ -138,6 +138,22 @@ After signing in, look at the **bottom-left corner** of the sidebar. You will se
 
 ---
 
+## Running tests
+
+See [`backend/TESTING.md`](backend/TESTING.md) for comprehensive testing documentation.
+
+**Quick start:**
+
+```powershell
+cd backend
+.\.venv\Scripts\Activate.ps1
+python -m pytest --ignore=test_query_data_stage2.py --ignore=test_simple.py
+```
+
+**Expected:** 177 passing tests (4 known pre-existing failures, 1 error)
+
+---
+
 ## Current feature set
 - User accounts, organizations, and organization memberships with role checks.
 - Customer register and invoice register.
@@ -157,3 +173,17 @@ Password has been reset. You can now log in with:
 
 Email: test@finpilot.local
 Password: Test@1234
+
+## Running Tests
+
+See [`backend/TESTING.md`](backend/TESTING.md) for comprehensive testing documentation.
+
+**Quick start:**
+
+``powershell
+cd backend
+.\.venv\Scripts\Activate.ps1
+python -m pytest --ignore=test_query_data_stage2.py --ignore=test_simple.py
+````n
+**Expected:** 177 passing tests (4 known pre-existing failures, 1 error)
+

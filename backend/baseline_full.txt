@@ -1,0 +1,14 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.13.17, pytest-8.4.2, pluggy-1.7.0 -- C:\Users\abhis\OneDrive\Documents\ChatGPT\FinPilot AI\backend\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+django: version: 5.2.18, settings: config.settings (from ini)
+rootdir: C:\Users\abhis\OneDrive\Documents\ChatGPT\FinPilot AI\backend
+configfile: pytest.ini
+plugins: anyio-4.15.1, hypothesis-6.170.12, django-4.14.0
+collecting ... ================================================================================
+STAGE 2: query_data TOOL TESTS
+================================================================================
+============================================================
+Testing Reminder Creation
+============================================================
