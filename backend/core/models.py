@@ -334,6 +334,17 @@ class Payment(models.Model):
                 condition=models.Q(amount_minor__gt=0),
                 name="payment_amount_positive",
             ),
+            models.CheckConstraint(
+                condition=models.Q(amount_minor__lte=10 ** 13),
+                name="payment_amount_max",
+            ),
+            # A client-supplied idempotency key may only be used once per
+            # organization: a retried payment POST can never double-record.
+            models.UniqueConstraint(
+                fields=["organization", "idempotency_key"],
+                condition=~models.Q(idempotency_key=""),
+                name="unique_idempotency_key_per_org",
+            ),
         ]
         indexes = [
             models.Index(fields=["organization", "customer", "payment_date"]),
@@ -463,3 +474,10 @@ class SocialAccount(models.Model):
     
     def __str__(self):
         return f"{self.provider} account for {self.user.email}"
+
+
+# ---------------------------------------------------------------------------
+# PasswordResetToken (imported from core.password_reset for the views;
+# declared here so Django's migration autodetector sees it)
+# ---------------------------------------------------------------------------
+from .password_reset import PasswordResetToken  # noqa: E402,F401

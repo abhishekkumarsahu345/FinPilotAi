@@ -1,6 +1,7 @@
 from datetime import timedelta
 
 from django.contrib.auth import authenticate, get_user_model, login, logout, password_validation
+from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.http import JsonResponse, HttpResponseRedirect
@@ -476,16 +477,75 @@ def csrf(request):
     return JsonResponse({"detail": "CSRF cookie set"})
 
 
+# ── Brute force protection (cache-backed, per-account and per-IP) ─────────
+LOGIN_MAX_ACCOUNT_FAILURES = 5      # lock the account after 5 failures
+LOGIN_MAX_IP_FAILURES = 20         # throttle the IP after 20 failures
+LOGIN_LOCKOUT_SECONDS = 15 * 60    # 15 minutes
+
+
+def _client_ip(request):
+    xff = request.META.get("HTTP_X_FORWARDED_FOR", "")
+    if xff:
+        return xff.split(",")[0].strip()
+    return request.META.get("REMOTE_ADDR", "unknown")
+
+
+def _login_failure_count(key):
+    try:
+        return int(cache.get(key) or 0)
+    except (TypeError, ValueError):
+        return 0
+
+
+def _record_login_failure(key):
+    try:
+        cache.incr(key)
+    except ValueError:
+        cache.set(key, 1, LOGIN_LOCKOUT_SECONDS)
+
+
 @api_view(["POST"])
 @permission_classes([permissions.AllowAny])
 def sign_in(request):
     payload = request.data
-    username = payload.get("username", "").strip().lower()
-    password = payload.get("password", "")
+    username = str(payload.get("username", "")).strip().lower()
+    password = str(payload.get("password", ""))
+
+    # Lockout check: per-account and per-IP. The generic message is
+    # identical for both, and applies equally to existing and
+    # non-existing accounts, so no account enumeration is possible.
+    ip = _client_ip(request)
+    ip_key = f"login_fail:ip:{ip}"
+    acct_key = f"login_fail:acct:{username}"
+
+    if _login_failure_count(ip_key) >= LOGIN_MAX_IP_FAILURES:
+        AuditLog.objects.create(
+            action="auth.rate_limited",
+            entity_type="user",
+            entity_id=username[:80] or "anonymous",
+            summary="Sign-in rejected: IP rate limit reached",
+        )
+        return Response(
+            {"detail": "Too many failed sign-in attempts. Please try again later."},
+            status=status.HTTP_429_TOO_MANY_REQUESTS,
+        )
+    if _login_failure_count(acct_key) >= LOGIN_MAX_ACCOUNT_FAILURES:
+        AuditLog.objects.create(
+            action="auth.rate_limited",
+            entity_type="user",
+            entity_id=username[:80],
+            summary="Sign-in rejected: account locked after repeated failures",
+        )
+        return Response(
+            {"detail": "Too many failed sign-in attempts. Please try again later."},
+            status=status.HTTP_429_TOO_MANY_REQUESTS,
+        )
 
     # Check by email (username field holds email)
     user = authenticate(request, username=username, password=password)
     if user is None:
+        _record_login_failure(acct_key)
+        _record_login_failure(ip_key)
         AuditLog.objects.create(
             action="auth.login_failed",
             entity_type="user",
@@ -496,6 +556,9 @@ def sign_in(request):
             {"detail": "Email or password is incorrect."},
             status=status.HTTP_400_BAD_REQUEST,
         )
+
+    # Successful sign-in clears the account's failure counter
+    cache.delete(acct_key)
     login(request, user)
     AuditLog.objects.create(
         actor=user,

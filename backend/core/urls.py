@@ -6,6 +6,9 @@ from .views import (
     dashboard, aging, audit_logs, members_list, me, csrf, sign_in, sign_out, register,
     google_oauth_start, google_oauth_callback,
 )
+from .password_reset_views import (
+    password_reset_request, password_reset_confirm,
+)
 
 router = DefaultRouter()
 router.register("organizations", OrganizationViewSet, basename="organizations")
@@ -20,6 +23,8 @@ urlpatterns = [
     path("auth/login/", sign_in),
     path("auth/logout/", sign_out),
     path("auth/me/", me),
+    path("auth/password-reset/request/", password_reset_request),
+    path("auth/password-reset/confirm/", password_reset_confirm),
     # Google OAuth
     path("auth/google/", google_oauth_start),
     path("auth/google/callback/", google_oauth_callback),

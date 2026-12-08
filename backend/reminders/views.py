@@ -138,6 +138,11 @@ class ReminderJobViewSet(viewsets.ReadOnlyModelViewSet):
     @action(detail=True, methods=["post"])
     def approve(self, request, pk=None):
         job = self.get_object()
+        
+        # SECURITY: Explicit validation that job belongs to active organization
+        if job.organization_id != request.membership.organization.id:
+            return Response({"detail": "Job not found."}, status=status.HTTP_404_NOT_FOUND)
+        
         if job.status != ReminderJob.Status.PROPOSED:
             return Response(
                 {"detail": f"Job is in status '{job.status}', not 'proposed'."},
@@ -188,6 +193,11 @@ class ReminderJobViewSet(viewsets.ReadOnlyModelViewSet):
     @action(detail=True, methods=["post"])
     def reject(self, request, pk=None):
         job = self.get_object()
+        
+        # SECURITY: Explicit validation that job belongs to active organization
+        if job.organization_id != request.membership.organization.id:
+            return Response({"detail": "Job not found."}, status=status.HTTP_404_NOT_FOUND)
+        
         if job.status not in (ReminderJob.Status.PROPOSED, ReminderJob.Status.SCHEDULED):
             return Response(
                 {"detail": f"Cannot reject a job in status '{job.status}'."},
@@ -376,6 +386,10 @@ class EnhancedReminderJobViewSet(viewsets.ReadOnlyModelViewSet):
     def approve(self, request, pk=None):
         """Approve a reminder job and dispatch email."""
         job = self.get_object()
+        
+        # SECURITY: Explicit validation that job belongs to active organization
+        if job.organization_id != request.membership.organization.id:
+            return Response({"detail": "Job not found."}, status=status.HTTP_404_NOT_FOUND)
         
         if job.status != ReminderJob.Status.PROPOSED:
             return Response(

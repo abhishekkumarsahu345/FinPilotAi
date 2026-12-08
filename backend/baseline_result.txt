@@ -1,0 +1,66 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\abhis\OneDrive\Documents\ChatGPT\FinPilot AI\backend\.venv\Lib\site-packages\pytest\__main__.py", line 9, in <module>
+    raise SystemExit(pytest.console_main())
+                     ~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\abhis\OneDrive\Documents\ChatGPT\FinPilot AI\backend\.venv\Lib\site-packages\_pytest\config\__init__.py", line 201, in console_main
+    code = main()
+  File "C:\Users\abhis\OneDrive\Documents\ChatGPT\FinPilot AI\backend\.venv\Lib\site-packages\_pytest\config\__init__.py", line 175, in main
+    ret: ExitCode | int = config.hook.pytest_cmdline_main(config=config)
+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "C:\Users\abhis\OneDrive\Documents\ChatGPT\FinPilot AI\backend\.venv\Lib\site-packages\pluggy\_caller.py", line 197, in __call__
+    return self._hookexec(
+           ~~~~~~~~~~~~~~^
+        self.name, self._hookimpls.copy(), call_kwargs, firstresult
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\abhis\OneDrive\Documents\ChatGPT\FinPilot AI\backend\.venv\Lib\site-packages\pluggy\_manager.py", line 183, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\abhis\OneDrive\Documents\ChatGPT\FinPilot AI\backend\.venv\Lib\site-packages\pluggy\_execution.py", line 195, in _multicall
+    raise exception
+  File "C:\Users\abhis\OneDrive\Documents\ChatGPT\FinPilot AI\backend\.venv\Lib\site-packages\pluggy\_execution.py", line 147, in _multicall
+    res = hook_impl.function(*args)
+  File "C:\Users\abhis\OneDrive\Documents\ChatGPT\FinPilot AI\backend\.venv\Lib\site-packages\_pytest\main.py", line 336, in pytest_cmdline_main
+    return wrap_session(config, _main)
+  File "C:\Users\abhis\OneDrive\Documents\ChatGPT\FinPilot AI\backend\.venv\Lib\site-packages\_pytest\main.py", line 331, in wrap_session
+    config._ensure_unconfigure()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\abhis\OneDrive\Documents\ChatGPT\FinPilot AI\backend\.venv\Lib\site-packages\_pytest\config\__init__.py", line 1131, in _ensure_unconfigure
+    self._cleanup_stack.close()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\abhis\AppData\Local\Python\pythoncore-3.13-64\Lib\contextlib.py", line 627, in close
+    self.__exit__(None, None, None)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "C:\Users\abhis\AppData\Local\Python\pythoncore-3.13-64\Lib\contextlib.py", line 619, in __exit__
+    raise exc
+  File "C:\Users\abhis\AppData\Local\Python\pythoncore-3.13-64\Lib\contextlib.py", line 604, in __exit__
+    if cb(*exc_details):
+       ~~^^^^^^^^^^^^^^
+  File "C:\Users\abhis\AppData\Local\Python\pythoncore-3.13-64\Lib\contextlib.py", line 482, in _exit_wrapper
+    callback(*args, **kwds)
+    ~~~~~~~~^^^^^^^^^^^^^^^
+  File "C:\Users\abhis\OneDrive\Documents\ChatGPT\FinPilot AI\backend\.venv\Lib\site-packages\_pytest\capture.py", line 778, in stop_global_capturing
+    self._global_capturing.pop_outerr_to_orig()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\abhis\OneDrive\Documents\ChatGPT\FinPilot AI\backend\.venv\Lib\site-packages\_pytest\capture.py", line 659, in pop_outerr_to_orig
+    out, err = self.readouterr()
+               ~~~~~~~~~~~~~~~^^
+  File "C:\Users\abhis\OneDrive\Documents\ChatGPT\FinPilot AI\backend\.venv\Lib\site-packages\_pytest\capture.py", line 706, in readouterr
+    out = self.out.snap() if self.out else ""
+          ~~~~~~~~~~~~~^^
+  File "C:\Users\abhis\OneDrive\Documents\ChatGPT\FinPilot AI\backend\.venv\Lib\site-packages\_pytest\capture.py", line 591, in snap
+    self.tmpfile.seek(0)
+    ~~~~~~~~~~~~~~~~~^^^
+ValueError: I/O operation on closed file.
+============================= test session starts =============================
+platform win32 -- Python 3.13.17, pytest-8.4.2, pluggy-1.7.0
+django: version: 5.2.18, settings: config.settings (from ini)
+rootdir: C:\Users\abhis\OneDrive\Documents\ChatGPT\FinPilot AI\.worktrees\security-phase1\backend
+configfile: pytest.ini
+plugins: anyio-4.15.1, hypothesis-6.170.12, django-4.14.0
+collected 182 items
+
+============================ no tests ran in 1.63s ============================

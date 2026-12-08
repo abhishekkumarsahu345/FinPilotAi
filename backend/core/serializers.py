@@ -1,5 +1,10 @@
 import re
 from django.db import transaction, IntegrityError
+from django.db.models import Sum
+
+# Maximum single monetary amount accepted from any client, in paise
+# (Rs 10,000 crore). Guards against overflow/absurd-value attacks.
+MAX_SINGLE_AMOUNT_MINOR = 10 ** 13
 from django.utils import timezone
 from rest_framework import serializers
 from .models import (
@@ -114,7 +119,10 @@ class MembershipSerializer(serializers.ModelSerializer):
     class Meta:
         model = Membership
         fields = ["id", "user", "user_email", "user_name", "role", "active", "created_at"]
-        read_only_fields = ["id", "created_at"]
+        # Mass-assignment hardening: `role`, `user` and `active` are never
+        # client-writable through this serializer. Role changes are an
+        # owner-only operation handled by dedicated invite/role endpoints.
+        read_only_fields = ["id", "created_at", "user", "role", "active"]
 
 
 # ---------------------------------------------------------------------------
@@ -459,16 +467,28 @@ class InvoiceSerializer(serializers.ModelSerializer):
         discount = data.get("discount_minor", getattr(self.instance, "discount_minor", 0))
         if subtotal <= 0:
             raise serializers.ValidationError({"subtotal_minor": "Subtotal must be positive."})
+        if subtotal > MAX_SINGLE_AMOUNT_MINOR:
+            raise serializers.ValidationError(
+                {"subtotal_minor": "Subtotal exceeds the maximum allowed."}
+            )
         if discount < 0:
             raise serializers.ValidationError({"discount_minor": "Discount cannot be negative."})
         if tax < 0:
             raise serializers.ValidationError({"tax_minor": "Tax cannot be negative."})
+        if tax > MAX_SINGLE_AMOUNT_MINOR:
+            raise serializers.ValidationError(
+                {"tax_minor": "Tax exceeds the maximum allowed."}
+            )
         if discount > subtotal:
             raise serializers.ValidationError(
                 {"discount_minor": "Discount cannot exceed subtotal."}
             )
 
         data["_calculated_total"] = subtotal - discount + tax
+        if data["_calculated_total"] > MAX_SINGLE_AMOUNT_MINOR:
+            raise serializers.ValidationError(
+                "Invoice total exceeds the maximum allowed."
+            )
         data["_gst_warning"] = gst_warning
         data["_has_items"] = bool(items_data)
         return data
@@ -527,6 +547,11 @@ class InvoiceSerializer(serializers.ModelSerializer):
             raise
 
     def update(self, instance, data):
+        # VOID is a terminal state: a voided invoice can no longer be edited.
+        if instance.status == Invoice.Status.VOID:
+            raise serializers.ValidationError(
+                "Void invoices cannot be modified. Create a new invoice instead."
+            )
         total = data.pop("_calculated_total")
         gst_warning = data.pop("_gst_warning", "")
         has_items = data.pop("_has_items", False)
@@ -627,9 +652,11 @@ class PaymentSerializer(serializers.ModelSerializer):
         fields = [
             "id", "customer", "payment_date", "amount_minor", "currency",
             "method", "reference", "notes", "status",
+            "idempotency_key",
             "allocations_input", "allocations", "unallocated_minor", "created_at",
         ]
         read_only_fields = ["id", "status", "created_at"]
+        extra_kwargs = {"idempotency_key": {"write_only": True, "required": False, "allow_blank": True}}
 
     def get_unallocated_minor(self, obj):
         allocated = sum(
@@ -651,6 +678,40 @@ class PaymentSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 {"amount_minor": "Payment amount must be positive."}
             )
+        if amount > MAX_SINGLE_AMOUNT_MINOR:
+            raise serializers.ValidationError(
+                {"amount_minor": (
+                    f"Payment amount exceeds the maximum allowed "
+                    f"(₹{MAX_SINGLE_AMOUNT_MINOR / 100:,.0f})."
+                )}
+            )
+
+        # ── Idempotency key enforcement (org-scoped) ─────────────────────
+        # A reused idempotency key must never create a second payment.
+        # - identical details -> return the existing payment (safe retry)
+        # - different details -> reject with 400 (conflicting retry)
+        idem_key = (data.get("idempotency_key") or "").strip()
+        if idem_key:
+            existing_key = Payment.objects.filter(
+                organization=org, idempotency_key=idem_key
+            ).exclude(pk=getattr(self.instance, "pk", None)).first()
+            if existing_key:
+                same_details = (
+                    existing_key.customer_id == (customer.id if customer else None)
+                    and existing_key.amount_minor == amount
+                    and str(existing_key.payment_date) == str(data.get("payment_date", existing_key.payment_date))
+                    and (data.get("reference") or "") == existing_key.reference
+                    and (data.get("method") or existing_key.method) == existing_key.method
+                )
+                if same_details:
+                    data["_idempotent_existing"] = existing_key
+                else:
+                    raise serializers.ValidationError(
+                        {"idempotency_key": (
+                            "A payment with this idempotency key already exists "
+                            "with different details. Use a new key."
+                        )}
+                    )
         currency = data.get("currency", getattr(self.instance, "currency", org.default_currency))
         if currency != org.default_currency:
             raise serializers.ValidationError(
@@ -668,19 +729,32 @@ class PaymentSerializer(serializers.ModelSerializer):
                     f"A payment with reference '{ref}' already exists for this customer."
                 )
 
-        # Idempotency: exact duplicate by key fields
+        # Exact-duplicate guard: same customer/amount/currency/date/reference
+        # with a *different* idempotency key is a likely double-entry error.
+        # Reject it explicitly so callers notice; they can use the same key
+        # for a genuine safe-retry.
         payment_date = data.get("payment_date")
+        idem_key_provided = (data.get("idempotency_key") or "").strip()
         if ref and payment_date and customer:
-            exact = Payment.objects.filter(
+            existing_qs = Payment.objects.filter(
                 organization=org,
                 customer=customer,
                 amount_minor=amount,
                 currency=currency,
                 payment_date=payment_date,
                 reference=ref,
-            ).first()
-            if exact:
-                data["_idempotent_existing"] = exact
+            ).exclude(pk=getattr(self.instance, "pk", None))
+            existing_exact = existing_qs.first()
+            if existing_exact:
+                if idem_key_provided and idem_key_provided == (existing_exact.idempotency_key or ""):
+                    # Genuine safe retry with the same key — return as-is
+                    data["_idempotent_existing"] = existing_exact
+                else:
+                    raise serializers.ValidationError(
+                        "A payment with identical customer, amount, date and "
+                        "reference already exists. If this is a retry, use the "
+                        "same idempotency key as the original request."
+                    )
 
         allocations = data.get("allocations_input", [])
         alloc_total = sum(x["amount_minor"] for x in allocations)
@@ -725,16 +799,56 @@ class PaymentSerializer(serializers.ModelSerializer):
         data.pop("_duplicate_ref_warning", None)
         allocations = data.pop("allocations_input", [])
         req = self.context["request"]
-        payment = Payment.objects.create(
-            organization=req.membership.organization,
-            recorded_by=req.user,
-            **data,
-        )
+        try:
+            payment = Payment.objects.create(
+                organization=req.membership.organization,
+                recorded_by=req.user,
+                **data,
+            )
+        except IntegrityError as e:
+            # Two concurrent POSTs with the same idempotency key can both
+            # pass validation; the unique constraint makes the second one
+            # fail here. Return the winner instead of a 500.
+            if "unique_idempotency_key_per_org" in str(e):
+                existing = Payment.objects.filter(
+                    organization=req.membership.organization,
+                    idempotency_key=data.get("idempotency_key", ""),
+                ).first()
+                if existing:
+                    return existing
+            raise
         for item in allocations:
+            # Row-lock the invoice BEFORE re-reading its balance, so two
+            # concurrent payments cannot both allocate against the same
+            # outstanding balance (double-allocation race).
             inv = Invoice.objects.select_for_update().get(
                 id=item["invoice"],
                 organization=payment.organization,
             )
+            # Re-validate under the lock (the pre-flight check in
+            # validate() ran without the lock and may be stale).
+            if inv.status != Invoice.Status.ISSUED:
+                raise serializers.ValidationError(
+                    f"Invoice {inv.invoice_number} is not issued; cannot allocate."
+                )
+            if inv.customer_id != payment.customer_id:
+                raise serializers.ValidationError(
+                    f"Invoice {inv.invoice_number} belongs to a different customer."
+                )
+            if item["amount_minor"] > MAX_SINGLE_AMOUNT_MINOR:
+                raise serializers.ValidationError(
+                    {"amount_minor": "Allocation amount exceeds the maximum allowed."}
+                )
+            active_paid = PaymentAllocation.objects.filter(
+                invoice=inv, reversed_at__isnull=True
+            ).aggregate(total=Sum("amount_minor"))["total"] or 0
+            outstanding = inv.total_minor - active_paid
+            if item["amount_minor"] > outstanding:
+                raise serializers.ValidationError(
+                    f"Allocation of ₹{item['amount_minor'] / 100:,.2f} exceeds "
+                    f"invoice {inv.invoice_number} outstanding balance of "
+                    f"₹{outstanding / 100:,.2f}."
+                )
             PaymentAllocation.objects.create(
                 organization=payment.organization,
                 payment=payment,
