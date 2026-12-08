@@ -53,12 +53,22 @@ class TestCustomerTenantIsolation:
         assert org2_customer1.name != "Hacked Name"
     
     def test_cannot_delete_other_org_customer(self, org1_owner_client, org2_customer1):
-        """Org1 user cannot delete Org2 customer"""
+        """Org1 user cannot delete Org2 customer.
+
+        The CustomerViewSet does not expose DELETE at all
+        (http_method_names has no "delete"), so any DELETE request is
+        rejected with 405 before any object is fetched. Either 405
+        (method not allowed) or 404 (not found in org) is acceptable;
+        both prove the cross-org deletion is impossible.
+        """
         response = org1_owner_client.delete(
             f"/api/v1/customers/{org2_customer1.id}/",
             headers={"X-Organization-ID": org1_owner_client.org_id}
         )
-        assert response.status_code == status.HTTP_404_NOT_FOUND
+        assert response.status_code in (
+            status.HTTP_405_METHOD_NOT_ALLOWED,
+            status.HTTP_404_NOT_FOUND,
+        )
         # Verify customer still exists
         from core.models import Customer
         assert Customer.objects.filter(id=org2_customer1.id).exists()
@@ -227,17 +237,20 @@ class TestNotificationTenantIsolation:
         """Org1 user cannot mark Org2 notification as read"""
         from notifications.models import Notification
         
-        # Create notification for org2 user
+        # Create notification for org2 user (uses real model fields:
+        # event_type/entity_type/entity_id/payload — the model has no
+        # notification_type/title/message fields)
         notif = Notification.objects.create(
             organization=org2,
             recipient=org2_owner_user,
-            notification_type="invoice.overdue",
-            title="Test notification",
-            message="Test message",
+            event_type=Notification.EventType.SECURITY_EVENT,
+            entity_type="test",
+            entity_id="tenant-isolation-check",
+            payload={"note": "cross-org read attempt target"},
         )
         
         response = org1_owner_client.post(
-            f"/api/v1/notifications/{notif.id}/mark-read/",
+            f"/api/v1/notifications/{notif.id}/read/",
             headers={"X-Organization-ID": org1_owner_client.org_id}
         )
         # Should reject due to notification not belonging to org1
@@ -288,26 +301,45 @@ class TestExportTenantIsolation:
 
 @pytest.mark.django_db
 class TestAIAssistantTenantIsolation:
-    """Test AI assistant tools cannot access cross-org data"""
-    
-    def test_cannot_query_other_org_data_via_assistant(
-        self, org1_owner_client, org1_invoice1, org2_invoice1
-    ):
-        """AI assistant queries respect org scoping"""
-        response = org1_owner_client.post(
-            "/api/v1/assistant/",
-            data={
-                "question": f"Show me details for invoice {org2_invoice1.invoice_number}",
-                "session_id": str(uuid.uuid4()),
-            },
-            format="json",
-            headers={"X-Organization-ID": org1_owner_client.org_id}
-        )
-        assert response.status_code == status.HTTP_200_OK
-        # Answer should not contain org2 invoice data
-        answer = response.data.get("answer", "")
-        # Should say "not found" or similar, not return actual data
-        assert "not found" in answer.lower() or org2_invoice1.invoice_number not in answer
+    """Test AI assistant tools cannot access cross-org data.
+
+    The /api/v1/assistant/ endpoint requires a live LLM key (it returns
+    503 llm_unavailable in the test environment), so tenant isolation is
+    proven at the tool layer, where every query is executed. Every tool
+    takes `org` as its first argument and filters by it.
+    """
+
+    def test_invoice_details_tool_org_scoped(self, org1, org1_invoice1, org2_invoice1):
+        """get_invoice_details must not return another org's invoice"""
+        from ai_assistant import tools
+
+        # Org1 context asking for Org2's invoice number -> not found
+        result = tools.get_invoice_details(org1, org2_invoice1.invoice_number)
+        assert result.get("error") == "invoice_not_found"
+
+        # Sanity check: own invoice IS found
+        own = tools.get_invoice_details(org1, org1_invoice1.invoice_number)
+        assert "error" not in own
+        assert own.get("invoice_number") == org1_invoice1.invoice_number
+
+    def test_customer_details_tool_org_scoped(self, org1, org1_customer1, org2_customer1):
+        """get_customer_details must not return another org's customer"""
+        from ai_assistant import tools
+
+        result = tools.get_customer_details(org1, customer_id=str(org2_customer1.id))
+        assert result.get("error") == "customer_not_found"
+
+        own = tools.get_customer_details(org1, customer_id=str(org1_customer1.id))
+        assert "error" not in own
+
+    def test_query_data_tool_org_scoped(self, org1, org2_customer1):
+        """query_data results must not contain another org's customers"""
+        from ai_assistant import tools
+
+        result = tools.query_data(org1, entity="customer", limit=100)
+        flat = str(result)
+        assert org2_customer1.name not in flat
+        assert org2_customer1.email not in flat
 
 
 # ============================================================================

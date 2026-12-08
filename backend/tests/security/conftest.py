@@ -1,4 +1,4 @@
-﻿"""
+"""
 Security Test Fixtures â€” Multi-Org, Multi-Role, Multi-User
 
 Provides comprehensive test fixtures for security testing:
@@ -120,7 +120,7 @@ def org1_collections_user(db, org1):
     Membership.objects.create(
         user=user,
         organization=org1,
-        role=Membership.Role.COLLECTIONS,
+        role=Membership.Role.COLLECTOR,
         active=True,
     )
     return user
@@ -379,7 +379,7 @@ def org1_invoice2(db, org1, org1_customer2, org1_owner_user):
         notes="Test invoice 2 - overdue",
         created_by=org1_owner_user,
     )
-    InvoiceItem.objects.create(organization=org1,invoice=invoice,
+    InvoiceItem.objects.create(organization=org1, invoice=invoice,
         description="Software License",
         quantity=Decimal("5.00"),
         unit_price_minor=10000,
@@ -441,7 +441,7 @@ def org2_invoice1(db, org2, org2_customer1, org2_owner_user):
         notes="Test invoice from Org2",
         created_by=org2_owner_user,
     )
-    InvoiceItem.objects.create(organization=org1,invoice=invoice,
+    InvoiceItem.objects.create(organization=org2, invoice=invoice,
         description="Widget Assembly",
         quantity=Decimal("10.00"),
         unit_price_minor=2500,

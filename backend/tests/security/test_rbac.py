@@ -70,7 +70,9 @@ class TestViewerRoleRestrictions:
                 "invoice_date": str(date.today()),
                 "due_date": str(date.today() + timedelta(days=30)),
                 "status": "draft",
-                "items": [],
+                "subtotal_minor": 10000,
+                "discount_minor": 0,
+                "tax_minor": 0,
             },
             format="json",
             headers={"X-Organization-ID": org1_viewer_client.org_id}
@@ -139,12 +141,49 @@ class TestAccountantRoleRestrictions:
         )
         assert response.status_code == status.HTTP_201_CREATED
     
-    @pytest.mark.skip(reason="Reminder approval tests require full reminder setup")
-    def test_accountant_cannot_approve_reminder(self, org1_accountant_client):
-        """Accountant cannot approve reminder jobs (FINANCE_ROLES only)"""
-        # This would require creating a reminder job first
-        # Skipping for now - main permission logic is in reminders/views.py
-        pass
+    def test_accountant_cannot_approve_reminder(
+        self, org1_accountant_client, org1_manager_client, org1, org1_invoice1
+    ):
+        """Accountant cannot approve reminder jobs; FINANCE_ROLES can.
+
+        The approve action in ReminderJobViewSet rejects any role outside
+        FINANCE_ROLES (owner, manager) with 403, independent of the UI.
+        """
+        from reminders.models import ReminderJob
+        from datetime import date
+
+        import uuid as _uuid
+
+        def make_job():
+            return ReminderJob.objects.create(
+                organization=org1,
+                invoice=org1_invoice1,
+                customer=org1_invoice1.customer,
+                scheduled_date=date.today() + timedelta(days=1),
+                status=ReminderJob.Status.PROPOSED,
+                idempotency_key=f"rbac-test-{_uuid.uuid4()}",
+            )
+
+        job_a = make_job()  # for the accountant attempt
+        job_b = make_job()  # for the manager (allowed) attempt
+
+        # Accountant is in WRITE_ROLES but NOT in FINANCE_ROLES -> 403
+        r = org1_accountant_client.post(
+            f"/api/v1/reminders/jobs/{job_a.id}/approve/",
+            headers={"X-Organization-ID": org1_accountant_client.org_id},
+        )
+        assert r.status_code == status.HTTP_403_FORBIDDEN
+        job_a.refresh_from_db()
+        assert job_a.status == ReminderJob.Status.PROPOSED
+
+        # Finance manager IS in FINANCE_ROLES -> 200
+        r = org1_manager_client.post(
+            f"/api/v1/reminders/jobs/{job_b.id}/approve/",
+            headers={"X-Organization-ID": org1_manager_client.org_id},
+        )
+        assert r.status_code == status.HTTP_200_OK
+        job_b.refresh_from_db()
+        assert job_b.status == ReminderJob.Status.APPROVED
 
 
 # ============================================================================
@@ -165,7 +204,9 @@ class TestCollectionsRoleRestrictions:
                 "invoice_date": str(date.today()),
                 "due_date": str(date.today() + timedelta(days=30)),
                 "status": "draft",
-                "items": [],
+                "subtotal_minor": 10000,
+                "discount_minor": 0,
+                "tax_minor": 0,
             },
             format="json",
             headers={"X-Organization-ID": org1_collections_client.org_id}
@@ -255,7 +296,9 @@ class TestOwnerRole:
                 "invoice_date": str(date.today()),
                 "due_date": str(date.today() + timedelta(days=30)),
                 "status": "draft",
-                "items": [],
+                "subtotal_minor": 10000,
+                "discount_minor": 0,
+                "tax_minor": 0,
             },
             format="json",
             headers={"X-Organization-ID": org1_owner_client.org_id}
@@ -329,15 +372,71 @@ class TestPrivilegeEscalationPrevention:
 class TestPlatformAdminIsolation:
     """Test that platform admins do not have default access to tenant financial data"""
     
-    @pytest.mark.skip(reason="Platform admin endpoints require superuser setup")
-    def test_platform_admin_cannot_see_tenant_invoices_by_default(self):
-        """Platform admin should not see tenant invoices without explicit org parameter"""
-        # TODO: Create superuser, test platform_admin endpoints
-        # platform_admin/views.py audit_log_admin() should only show platform-level logs
-        pass
-    
-    @pytest.mark.skip(reason="Platform admin endpoints require superuser setup")
-    def test_platform_admin_access_to_tenant_data_logged(self):
-        """Platform admin access to tenant data should be logged with justification"""
-        # TODO: If support access endpoint exists, verify it logs the access
-        pass
+    def test_platform_admin_cannot_see_tenant_invoices_by_default(
+        self, org1, org1_invoice1, org1_customer1
+    ):
+        """Platform admin (superuser with no membership) has NO default access
+        to tenant financial data.
+
+        Every financial endpoint is gated by HasOrganizationAccess, which
+        resolves an active Membership for the requesting user + the
+        X-Organization-ID header. A superuser with no membership in the org
+        is rejected with 403 - platform staff must be explicitly granted a
+        membership to read tenant data, which is itself an auditable event.
+        """
+        from django.contrib.auth import get_user_model
+        from rest_framework.test import APIClient
+
+        User = get_user_model()
+        admin = User.objects.create_superuser(
+            username="platformadmin@finpilot.test",
+            email="platformadmin@finpilot.test",
+            password="AdminPass123!",
+        )
+        client = APIClient()
+        client.force_authenticate(user=admin)
+
+        # Financial endpoints: org header present, but no membership -> 403
+        for url in ("/api/v1/invoices/", "/api/v1/customers/", "/api/v1/payments/"):
+            r = client.get(
+                url,
+                headers={"X-Organization-ID": str(org1.id)},
+            )
+            assert r.status_code == status.HTTP_403_FORBIDDEN, (
+                f"{url} must not be readable by a non-member superuser "
+                f"(got {r.status_code})"
+            )
+
+        # Same endpoints without any org header -> 403 as well
+        r = client.get("/api/v1/invoices/")
+        assert r.status_code == status.HTTP_403_FORBIDDEN
+
+    def test_platform_admin_endpoints_staff_only(self, org1_owner_client):
+        """Platform admin endpoints are staff/superuser only; tenant users,
+        even org owners, get 403. The admin endpoints expose only org names,
+        user emails and the shared audit log - no tenant financial records."""
+        for url in ("/api/v1/admin/orgs/", "/api/v1/admin/users/", "/api/v1/admin/audit-logs/"):
+            r = org1_owner_client.get(
+                url,
+                headers={"X-Organization-ID": org1_owner_client.org_id},
+            )
+            assert r.status_code == status.HTTP_403_FORBIDDEN, (
+                f"{url} must be staff-only (got {r.status_code})"
+            )
+
+    def test_platform_admin_audit_log_accessible_to_staff(self, org1):
+        """A superuser CAN reach the platform audit log endpoint (sanity
+        check that the staff-only guard is not blocking everything)."""
+        from django.contrib.auth import get_user_model
+        from rest_framework.test import APIClient
+
+        User = get_user_model()
+        admin = User.objects.create_superuser(
+            username="platformadmin2@finpilot.test",
+            email="platformadmin2@finpilot.test",
+            password="AdminPass123!",
+        )
+        client = APIClient()
+        client.force_authenticate(user=admin)
+        r = client.get("/api/v1/admin/audit-logs/")
+        assert r.status_code == status.HTTP_200_OK

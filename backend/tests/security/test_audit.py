@@ -60,7 +60,7 @@ class TestSensitiveOperationsLogged:
         
         initial_log_count = AuditLog.objects.filter(
             organization=org1,
-            action="payment.created"
+            action="payment.recorded"
         ).count()
         
         response = org1_owner_client.post(
@@ -81,7 +81,7 @@ class TestSensitiveOperationsLogged:
         # Verify audit log entry created
         final_log_count = AuditLog.objects.filter(
             organization=org1,
-            action="payment.created"
+            action="payment.recorded"
         ).count()
         assert final_log_count == initial_log_count + 1
     
@@ -141,32 +141,55 @@ class TestSensitiveDataScrubbing:
     """Test that passwords and tokens are scrubbed from audit logs"""
     
     def test_password_not_in_audit_logs(self):
-        """User registration/update should not log passwords"""
+        """Registration (which writes an auth.register audit log) must never
+        leak the password into any audit log field."""
         from core.models import AuditLog
         from django.contrib.auth import get_user_model
-        
+        from rest_framework.test import APIClient
+
         User = get_user_model()
-        
-        # Create user (may generate audit log)
-        user = User.objects.create_user(
-            email=f"audit-{uuid.uuid4().hex[:8]}@test.com",
-            password="SuperSecretPassword123!",
-            first_name="Audit",
-            last_name="Test"
+        _email = f"audit-{uuid.uuid4().hex[:8]}@test.com"
+        password = "SuperSecretPassword123!"
+
+        client = APIClient()
+        response = client.post(
+            "/api/v1/auth/register/",
+            data={"email": _email, "full_name": "Audit Test", "password": password},
+            format="json",
         )
-        
-        # Check all audit logs for password leakage
-        all_logs = AuditLog.objects.all()
-        for log in all_logs:
-            # Check summary and additional_data for password
-            assert "SuperSecretPassword123!" not in str(log.summary)
-            if log.additional_data:
-                assert "SuperSecretPassword123!" not in str(log.additional_data)
-    
+        assert response.status_code == 201, response.content
+
+        # Registration writes at least one audit entry
+        logs = AuditLog.objects.all()
+        assert logs.filter(action="auth.register").exists()
+
+        # No audit log field may contain the password
+        for log in logs:
+            assert password not in str(log.summary)
+            assert password not in (log.request_id or "")
+            assert password not in (log.entity_id or "")
+
     def test_api_keys_not_in_audit_logs(self):
-        """API keys and tokens should not appear in audit logs"""
-        # This is a placeholder - implement when API key management exists
-        pass
+        """Configured provider secrets (OpenAI/Grok keys) must never appear
+        in audit log fields."""
+        from core.models import AuditLog
+        from django.conf import settings
+
+        secrets = [
+            getattr(settings, "OPENAI_API_KEY", "") or "",
+            getattr(settings, "GROK_API_KEY", "") or "",
+        ]
+        secrets = [s for s in secrets if len(s) > 8]  # ignore unset/short values
+
+        logs = AuditLog.objects.all()
+        for log in logs:
+            blob = " ".join([
+                str(log.summary), log.request_id or "", log.entity_id or "",
+            ])
+            for secret in secrets:
+                assert secret not in blob
+            # OpenAI key prefix must never appear
+            assert "sk-" not in log.request_id
 
 
 # ============================================================================

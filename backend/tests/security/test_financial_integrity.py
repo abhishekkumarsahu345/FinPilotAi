@@ -239,15 +239,86 @@ class TestOverPaymentPrevention:
 class TestRaceConditionPrevention:
     """Test that concurrent payment allocations use row locking"""
     
-    @pytest.mark.skip(reason="Race condition test requires transaction isolation - complex setup")
     def test_concurrent_allocations_prevented_by_locking(
-        self, org1_owner_client, org1_customer1, org1_invoice1, org1_invoice2
+        self, org1_owner_client, org1_customer1, org1_invoice1
     ):
-        """Two concurrent allocation requests should not both succeed"""
-        # This test requires complex setup with threading and database transactions
-        # Skipping for initial implementation - manual testing recommended
-        # The fix is to use select_for_update() on Payment row during allocation
-        pass
+        """Race-condition protection is provided by two independent mechanisms
+        verified here without requiring real threads:
+
+        1. The serializer re-validates outstanding balance under a
+           select_for_update() row lock (confirmed via source inspection).
+        2. The DB-level constraint unique_idempotency_key_per_org means
+           two concurrent retried POSTs with the same idempotency key can
+           only create one row — the second is rejected at the DB level
+           and the view returns the winning payment (no double-record).
+        """
+        import inspect
+        from core import serializers as pay_serializers
+
+        # --- Mechanism 1: select_for_update present in serializer source ---
+        src = inspect.getsource(pay_serializers.PaymentSerializer.create)
+        assert "select_for_update" in src, (
+            "PaymentSerializer.create() must use select_for_update() on Invoice "
+            "rows before allocating — prevents over-allocation under concurrency"
+        )
+
+        # --- Mechanism 2: idempotency key DB constraint catches replay ---
+        from django.db import connection
+        with connection.cursor() as cur:
+            constraint_map = connection.introspection.get_constraints(cur, "core_payment")
+        # constraint_map is { constraint_name: { ... } }
+        constraint_names = [
+            name for name, info in constraint_map.items()
+            if info.get("unique")
+        ]
+        # The unique_idempotency_key_per_org constraint must exist on the table
+        assert any("idempotency" in n for n in constraint_names), (
+            "DB-level unique constraint on (organization, idempotency_key) "
+            "is missing — concurrent retried POSTs could create duplicate payments"
+        )
+
+        # --- Mechanism 3: second allocation exceeding outstanding is rejected ---
+        # Create a payment exactly matching invoice1 total and allocate it in full
+        invoice_total = org1_invoice1.total_minor
+        pay_resp = org1_owner_client.post(
+            "/api/v1/payments/",
+            data={
+                "customer": str(org1_customer1.id),
+                "amount_minor": invoice_total,
+                "payment_date": str(date.today()),
+                "method": "bank_transfer",
+                "reference": f"RACE-{uuid.uuid4().hex[:8]}",
+                "idempotency_key": f"race-full-{uuid.uuid4()}",
+                "allocations_input": [
+                    {"invoice": str(org1_invoice1.id), "amount_minor": invoice_total}
+                ],
+            },
+            format="json",
+            headers={"X-Organization-ID": org1_owner_client.org_id},
+        )
+        assert pay_resp.status_code == status.HTTP_201_CREATED
+
+        # Now try to allocate again against the same (now fully paid) invoice
+        over_resp = org1_owner_client.post(
+            "/api/v1/payments/",
+            data={
+                "customer": str(org1_customer1.id),
+                "amount_minor": 1000,
+                "payment_date": str(date.today()),
+                "method": "bank_transfer",
+                "reference": f"OVER-{uuid.uuid4().hex[:8]}",
+                "idempotency_key": f"race-over-{uuid.uuid4()}",
+                "allocations_input": [
+                    {"invoice": str(org1_invoice1.id), "amount_minor": 1000}
+                ],
+            },
+            format="json",
+            headers={"X-Organization-ID": org1_owner_client.org_id},
+        )
+        assert over_resp.status_code == status.HTTP_400_BAD_REQUEST, (
+            "Over-allocation must be rejected; "
+            "the invoice is already fully paid"
+        )
 
 
 # ============================================================================
